@@ -1,0 +1,8 @@
+demo-portrait.jpg is a temporary stock portrait, not a photograph of the portfolio owner.
+Source: https://images.unsplash.com/photo-1506794778202-cad84cf45f1d
+License: Unsplash License — https://unsplash.com/license
+Downloaded 2026-12-08. The source was requested at 800 × 960 for local delivery.
+Replace it and update portraitAlt / portraitDemo in src/data/profile.yaml.
+
+Social brand paths (except the custom LinkedIn geometry) are from Simple Icons,
+CC0-1.0: https://github.com/simple-icons/simple-icons

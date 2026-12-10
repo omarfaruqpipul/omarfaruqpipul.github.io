@@ -1,0 +1,60 @@
+/* EDIT HERE: compact heading sizes. The script measures the real navigation,
+ * including mobile/zoom changes. Original content never changes size or position.
+ */
+:root {
+  --sticky-title-size: 24px;
+  --navigation-height: 96px;
+  --sticky-anchor-offset: 176px;
+}
+.sticky-title-rail {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 25; /* Under navigation and dialogs, above scrolling content. */
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  overflow: clip;
+  pointer-events: none;
+}
+.sticky-title-label {
+  padding-block: 12px;
+  font-size: var(--sticky-title-size);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  transform-origin: left top;
+}
+/* Only original document headings fade. Print-preview clones must stay visible. */
+main h1[data-sticky-active],
+main h2[data-sticky-active] {
+  opacity: 0;
+}
+.resume-sheet [data-sticky-active] {
+  opacity: 1 !important;
+}
+main :is(h1, h2, h3, section)[id] {
+  scroll-margin-top: var(--sticky-anchor-offset);
+}
+/* Avoid adding the legacy global scroll-padding to the measured heading offset. */
+html {
+  scroll-padding-top: 0;
+}
+.article-toc nav {
+  top: var(--sticky-anchor-offset);
+}
+@media (max-width: 700px) {
+  :root {
+    --sticky-title-size: 20px;
+    --navigation-height: 76px;
+    --sticky-anchor-offset: 156px;
+  }
+}
+@media print {
+  .sticky-title-rail {
+    display: none !important;
+  }
+  main [data-sticky-active] {
+    opacity: 1 !important;
+  }
+}

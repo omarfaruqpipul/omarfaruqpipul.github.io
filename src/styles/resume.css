@@ -1,0 +1,645 @@
+/* RÉSUMÉ CUSTOMIZATION
+ * Colors/typography inherit the site. Content/order/default selections live in
+ * src/data/resume.yaml. A4 sheet geometry and print sizing are grouped below;
+ * change geometry only together with the PDF tests to avoid clipped content.
+ */
+.resume-screen {
+  max-width: 1050px;
+  padding-bottom: 72px;
+}
+.resume-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin: 48px 0 25px;
+}
+.resume-toolbar .eyebrow {
+  margin-bottom: 9px;
+}
+.resume-toolbar > div > p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.resume-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.resume-editor-note {
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 25px;
+}
+.resume-editor-note svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.resume-document {
+  padding: 55px 60px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+}
+.cv-header {
+  display: flex;
+  gap: 25px;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 23px;
+}
+.cv-name {
+  font-size: 2.7rem;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.cv-headline {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.cv-contact a:hover,
+.cv-resource a:hover {
+  text-decoration: underline;
+}
+.cv-portrait {
+  flex-shrink: 0;
+  margin: 0;
+  width: 80px;
+}
+.cv-portrait img {
+  width: 80px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.cv-portrait figcaption {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: center;
+}
+.cv-section {
+  margin-top: 26px;
+}
+.cv-section-title {
+  font-size: 0.9rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.cv-entry + .cv-entry {
+  margin-top: 19px;
+}
+.cv-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: baseline;
+}
+.cv-entry-heading h3 {
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+}
+.cv-date {
+  font-size: 0.75rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.cv-example {
+  display: inline-block;
+  margin-left: 8px;
+  font: 400 0.7rem var(--font-mono);
+  color: var(--subtle);
+  letter-spacing: 0;
+}
+.cv-subtitle {
+  font-size: 0.86rem;
+  margin-top: 2px;
+  font-weight: 550;
+}
+.cv-summary,
+.cv-detail,
+.cv-bullet,
+.cv-resource {
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.65;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.cv-detail {
+  font-size: 0.8rem;
+}
+.cv-bullet {
+  position: relative;
+  padding-left: 15px;
+}
+.cv-bullet::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+}
+.cv-resource {
+  display: inline-block;
+  margin-right: 15px;
+  color: var(--accent);
+}
+.cv-skill + .cv-skill {
+  margin-top: 12px;
+}
+.cv-skill .cv-summary {
+  margin-top: 3px;
+}
+.resume-noscript {
+  padding: 20px;
+  color: var(--muted);
+}
+
+/* Modal is a workspace: controls on the left, actual page previews on the right. */
+#resume-print-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1440px, 96vw);
+  height: 94dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+}
+#resume-print-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#resume-print-dialog::backdrop {
+  background: rgb(7 15 30 / 0.7);
+  backdrop-filter: blur(4px);
+}
+.print-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 26px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.print-dialog-header .eyebrow {
+  margin-bottom: 5px;
+}
+.print-dialog-header h2 {
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+.print-dialog-body {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+.print-options {
+  padding: 22px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+.print-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.print-selection-actions button {
+  color: var(--accent);
+  font-size: 0.8rem;
+  padding: 5px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.selection-help {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 14px 0 22px;
+}
+.print-contact-options,
+.print-section-options {
+  border: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+  margin: 0;
+}
+.print-options legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  padding: 0 6px 0 0;
+}
+.print-options legend svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.selection-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.selection-check input {
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  accent-color: #245bd7;
+  flex-shrink: 0;
+}
+.selection-check:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+.print-entry-options {
+  padding: 8px 0 8px 9px;
+  border-left: 1px solid var(--line);
+  margin-top: 7px;
+}
+.entry-detail-options {
+  padding-left: 27px;
+}
+.entry-detail-options summary {
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding: 3px 0;
+}
+.entry-detail-options .selection-check {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.print-preview {
+  padding: 24px;
+  background: var(--panel);
+  overflow-y: auto;
+  min-width: 0;
+}
+.preview-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font: 0.72rem var(--font-mono);
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+#resume-preview-pages {
+  width: 100%;
+}
+.preview-sheet-frame {
+  position: relative;
+  margin: 0 auto 24px;
+  width: 100%;
+}
+.preview-sheet-frame .resume-sheet {
+  transform: scale(var(--preview-scale, 1));
+  transform-origin: top left;
+  box-shadow: 0 4px 22px rgb(20 35 55 / 0.1);
+}
+.print-dialog-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 17px 24px;
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+#print-status {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+#print-status.print-warning {
+  color: #a94222;
+}
+[data-theme='dark'] #print-status.print-warning {
+  color: #ffb094;
+}
+.print-instructions {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+#print-selected {
+  flex-shrink: 0;
+}
+#print-selected:disabled {
+  opacity: 0.45;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Measurement and print share fixed physical dimensions. Never use viewport
+ * breakpoints inside this block. Body remains 10.5pt even in compact spacing.
+ */
+#resume-print-output {
+  position: fixed;
+  left: -30000px;
+  top: 0;
+  width: 210mm;
+  pointer-events: none;
+  visibility: hidden;
+}
+#resume-print-blocked {
+  display: none;
+}
+.resume-sheet {
+  --ink: #17243b;
+  --muted: #354156;
+  --subtle: #4c5769;
+  --accent: #244b87;
+  --line: #cbd3dd;
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  padding: 14mm;
+  background: white;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 10.5pt;
+  line-height: 1.4;
+}
+.resume-sheet-content {
+  height: 100%;
+  display: flow-root;
+}
+.resume-sheet .cv-header {
+  padding-bottom: 3mm;
+  gap: 5mm;
+}
+.resume-sheet .cv-header .eyebrow {
+  display: none;
+}
+.resume-sheet .cv-name {
+  font-size: 23pt;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.resume-sheet .cv-headline {
+  font-size: 10.5pt;
+  margin-top: 2mm;
+}
+.resume-sheet .cv-contact {
+  font-size: 9pt;
+  margin-top: 2mm;
+  gap: 1mm 4mm;
+}
+.resume-sheet .cv-portrait {
+  width: 18mm;
+}
+.resume-sheet .cv-portrait img {
+  width: 18mm;
+  height: 22mm;
+}
+.resume-sheet .cv-portrait figcaption {
+  font-size: 8pt;
+}
+.resume-sheet .cv-section {
+  margin-top: 4mm;
+}
+.resume-sheet .cv-section-title {
+  font-size: 10pt;
+  line-height: 1.3;
+  padding-bottom: 1.5mm;
+  margin: 0 0 2.5mm;
+  letter-spacing: 0.08em;
+}
+.resume-sheet .cv-entry + .cv-entry {
+  margin-top: 3mm;
+}
+.resume-sheet .cv-entry-heading {
+  gap: 3mm;
+}
+.resume-sheet .cv-entry-heading h3 {
+  font-size: 10.5pt;
+  line-height: 1.35;
+}
+.resume-sheet .cv-date {
+  font-size: 9pt;
+}
+.resume-sheet .cv-example {
+  font-size: 8pt;
+  margin-left: 2mm;
+}
+.resume-sheet .cv-subtitle {
+  font-size: 10pt;
+  line-height: 1.4;
+  margin-top: 0.5mm;
+}
+.resume-sheet .cv-summary,
+.resume-sheet .cv-detail,
+.resume-sheet .cv-bullet,
+.resume-sheet .cv-resource {
+  font-size: 10.5pt;
+  line-height: 1.4;
+  margin-top: 1.3mm;
+}
+.resume-sheet .cv-resource {
+  font-size: 9pt;
+  margin-right: 4mm;
+}
+.resume-sheet .cv-bullet {
+  padding-left: 3mm;
+}
+.resume-sheet .cv-running-header {
+  font-size: 9pt;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2mm;
+  margin: 0 0 2mm;
+}
+.resume-sheet .sheet-footer {
+  position: absolute;
+  bottom: 6mm;
+  right: 14mm;
+  font-size: 8pt;
+  color: var(--muted);
+}
+.resume-sheet.density-compact .cv-section {
+  margin-top: 2.5mm;
+}
+.resume-sheet.density-compact .cv-section-title {
+  margin-bottom: 1.7mm;
+}
+.resume-sheet.density-compact .cv-entry + .cv-entry {
+  margin-top: 2mm;
+}
+.resume-sheet.density-compact .cv-summary,
+.resume-sheet.density-compact .cv-detail,
+.resume-sheet.density-compact .cv-bullet {
+  margin-top: 0.8mm;
+}
+.resume-sheet.sheet-overflow {
+  outline: 2px solid #b64222;
+  height: auto;
+  min-height: 297mm;
+}
+.resume-sheet.sheet-overflow .resume-sheet-content {
+  height: auto;
+}
+
+@media (max-width: 800px) {
+  .resume-toolbar {
+    align-items: start;
+    flex-direction: column;
+    margin-top: 32px;
+  }
+  .resume-document {
+    padding: 28px;
+  }
+  .cv-entry-heading {
+    flex-wrap: wrap;
+    gap: 3px 10px;
+  }
+  .print-dialog-body {
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+  .print-options {
+    padding: 15px;
+  }
+  .print-preview {
+    padding: 15px;
+  }
+}
+@media (max-width: 600px) {
+  #resume-print-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .print-dialog-header {
+    padding: 16px;
+  }
+  .print-dialog-header h2 {
+    font-size: 1.15rem;
+  }
+  .print-dialog-body {
+    display: block;
+    overflow-y: auto;
+  }
+  .print-options {
+    overflow: visible;
+    border-right: 0;
+  }
+  .print-preview {
+    overflow: visible;
+  }
+  .print-dialog-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  #print-selected {
+    width: 100%;
+  }
+  .cv-name {
+    font-size: 2.2rem;
+  }
+  .resume-document {
+    padding: 24px;
+  }
+  .cv-header {
+    flex-wrap: wrap;
+  }
+  /* The measured sheets keep desktop typography even on a narrow device. */
+  .resume-sheet .cv-header,
+  .resume-sheet .cv-entry-heading {
+    flex-wrap: nowrap;
+  }
+}
+
+@media print {
+  .js .js-only,
+  .skip-link {
+    display: none !important;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+  .site-header,
+  .site-footer,
+  .resume-toolbar,
+  .resume-editor-note,
+  .resume-noscript,
+  #resume-print-dialog {
+    display: none !important;
+  }
+  body.resume-printing .resume-screen {
+    display: none !important;
+  }
+  body.resume-printing #resume-print-output {
+    display: block !important;
+    position: static;
+    visibility: visible;
+    width: 210mm;
+  }
+  .resume-sheet {
+    break-after: page;
+    break-inside: avoid;
+    margin: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .resume-sheet:last-child {
+    break-after: auto;
+  }
+  body.resume-print-invalid #resume-print-output {
+    display: none !important;
+  }
+  body.resume-print-invalid #resume-print-blocked {
+    display: block;
+    padding: 20mm;
+    font: 12pt sans-serif;
+  }
+  /* No-JS fallback prints the full source; the controlled two-page workflow
+   * requires the dialog. This never silently removes source information. */
+  body:not(.resume-printing) .resume-screen {
+    width: 100%;
+    padding: 14mm;
+  }
+  body:not(.resume-printing) .resume-document {
+    border: 0;
+    padding: 0;
+  }
+  body:not(.resume-printing) .cv-entry {
+    break-inside: avoid;
+  }
+}

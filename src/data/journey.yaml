@@ -1,0 +1,219 @@
+# EDIT HERE: this file is the source of truth. Use spaces, not tabs.
+# Empty optional text uses ""; empty lists use []. Keep IDs stable after publishing.
+# Comments explain how to edit each group; no README is needed.
+
+# Edit the Journey page introduction here.
+page:
+  eyebrow: Learning is rarely a straight line
+  title: The journey so far.
+  description: A growing collection of experiences, studies, and moments that
+    shape how I think and what I build.
+# Order in this list is the display order. Set enabled: false to hide a section.
+#  types selects entry categories; use layout: timeline or cards. Empty sections hide themselves.
+#  Available types: experience, education, volunteering, research, publication, certification, award.
+sections:
+  #undefined
+  # Optional description explains the section; links: [] removes section actions.
+  # Section and entry links accept label, url, icon, and optional primary: true.
+  - id: timeline
+    label: Experience & education
+    eyebrow: An evolving timeline
+    icon: briefcase
+    types:
+      - experience
+      - education
+      - volunteering
+    layout: timeline
+    enabled: true
+    description: Roles, studies, and community contributions that shape how I work.
+    links:
+      - label: View résumé
+        url: /resume/
+        icon: file
+  - id: research
+    label: Research
+    eyebrow: Questions worth exploring
+    icon: research
+    types:
+      - research
+    layout: cards
+    enabled: true
+    description: Research questions, methods, collaborators, and the resources behind the
+      work.
+    links: []
+  - id: publications
+    label: Publications
+    eyebrow: Contributing to the conversation
+    icon: publication
+    types:
+      - publication
+    layout: cards
+    enabled: true
+    description: Papers and scholarly contributions, with authors, abstracts, and reading
+      links.
+    links: []
+  - id: certifications
+    label: Certifications
+    eyebrow: Continuing to learn
+    icon: certificate
+    types:
+      - certification
+    layout: cards
+    enabled: true
+    description: Credentials, learning outcomes, and supporting documents.
+    links: []
+  - id: awards
+    label: Awards & recognition
+    eyebrow: Milestones worth remembering
+    icon: award
+    types:
+      - award
+    layout: cards
+    enabled: true
+    description: Recognition and achievements, with context and supporting evidence.
+    links: []
+# Add a new entry by copying an existing one and changing its unique id.
+#  Required: id, type, title, organization, start (quoted YYYY-MM), description.
+#  Optional: end (omit for an ongoing role), icon, order (lower comes first), sample.
+#  Optional details: location, employmentType, coursework: [], thesis, grade, authors: [], venue, status.
+#  links accepts any number of { label, url, icon } items. For example:
+#    links:
+#      - label: Thesis PDF
+#        url: /documents/thesis.pdf
+#        icon: file
+#      - label: DOI
+#        url: https://doi.org/your-real-doi
+#        icon: publication
+#  Use http(s) URLs or /paths to files in public/. Never publish dummy URLs.
+#  résumé overrides: resume.enabled hides an entry from the résumé; selected sets its print default.
+#  Optional resume.summary and resume.highlights: [] replace only the résumé wording.
+#  Keep sample: true until an entry describes your own verified experience.
+entries:
+  #undefined
+  # Publication: authors accepts names or { name, url }; venue, status, abstract, citation are optional.
+  # Certification: credentialId and expires (YYYY-MM) are optional; start is the issue date.
+  # Any entry can add details: [{ label: Focus, value: Your text, url: /optional-local-file }].
+  # Use links for Read paper / DOI / Code / Dataset, View certificate / Verify credential,
+  # Thesis / Institution, Organization / Award details. Labels, icons, and order are yours.
+  # Only add URLs that exist. Remove demonstration links when replacing sample entries.
+  # Long abstracts, citations and custom details stay off the resume unless added via resume overrides.
+  - id: engineering-intern
+    type: experience
+    title: Software Engineering Intern
+    organization: Example Studio
+    start: 2025-06
+    end: 2025-09
+    description: 'An example of how to document a role: describe your
+      responsibilities, the people you worked with, and what you learned.'
+    highlights:
+      - Describe a meaningful contribution and the problem it helped solve.
+      - Include a concrete outcome when you can verify it.
+    tags:
+      - Frontend
+      - Collaboration
+    sample: true
+    links: []
+    resume:
+      enabled: true
+      selected: true
+  - id: cse-degree
+    type: education
+    title: B.Sc. in Computer Science & Engineering
+    organization: Your University
+    start: 2021-01
+    end: 2025-05
+    description: A place for your degree, academic focus, capstone project, and the
+      experiences that shaped your interests.
+    highlights:
+      - Add relevant coursework or a thesis topic here.
+    tags:
+      - Computer science
+      - Engineering
+    sample: true
+    links: []
+    resume:
+      enabled: true
+      selected: true
+  - id: community
+    type: volunteering
+    title: Student Community Volunteer
+    organization: Example Computing Club
+    start: 2023-03
+    end: 2024-12
+    description: Share how you contributed to a community, supported other students,
+      or helped organize an event.
+    highlights: []
+    tags:
+      - Community
+      - Mentorship
+    sample: true
+    links: []
+    resume:
+      enabled: true
+      selected: true
+  - id: web-certificate
+    type: certification
+    title: Web Development Foundations
+    organization: Example Learning Platform
+    start: 2024-08
+    description: Add the credential name, issuing organization, and a verification
+      link when available.
+    highlights: []
+    tags: []
+    sample: true
+    links:
+      - label: View certificate
+        url: /documents/sample-certificate.svg
+        icon: certificate
+        primary: true
+    resume:
+      enabled: true
+      selected: true
+    credentialId: DEMO-ONLY
+    status: Illustrative credential
+    details:
+      - label: Learning topics
+        value: Semantic HTML, accessible interfaces, and responsive layouts (example
+          only)
+  - id: project-award
+    type: award
+    title: Student Project Recognition
+    organization: Example University Showcase
+    start: 2024-05
+    description: A space for verified awards, scholarships, and competition results.
+    highlights: []
+    tags:
+      - Collaboration
+    sample: true
+    links: []
+    resume:
+      enabled: true
+      selected: true
+  - id: research-note
+    type: publication
+    title: An example research contribution
+    organization: Example Research Venue
+    start: 2025-04
+    description: Add your paper title, coauthors, venue, and DOI or publication link here.
+    highlights: []
+    tags:
+      - Research
+    sample: true
+    links:
+      - label: Read paper
+        url: /documents/sample-publication.html
+        icon: publication
+        primary: true
+    resume:
+      enabled: true
+      selected: true
+    authors:
+      - Example Author
+      - name: Example Coauthor
+    venue: Demonstration proceedings
+    status: Illustrative example — not a published paper
+    abstract: This example shows where a concise account of a research question, method,
+      and findings belongs. Replace it with your own abstract and verified
+      publication information. No research result is claimed here.
+    citation: Example Author and Example Coauthor. An example research contribution.
+      Demonstration only; not a scholarly citation.

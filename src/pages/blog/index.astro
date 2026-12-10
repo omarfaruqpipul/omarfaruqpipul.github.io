@@ -1,0 +1,37 @@
+---
+/** Article index. Drafts and future dates are excluded by posts(). Content search
+ * combines title, summary, and tags; filters progressively enhance static HTML.
+ */
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import PostRow from '../../components/PostRow.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { posts } from '../../lib/data';
+const items = await posts();
+const tags = [...new Set(items.flatMap((item) => item.data.tags))];
+---
+
+<Base title="Blog" description="Notes on technology, learning, and the process of making things.">
+  <div class="shell section-bottom">
+    <PageIntro
+      icon="pen"
+      eyebrow="A notebook with the door open"
+      title="Thinking out loud."
+      description="Notes on building things, learning new ideas, and figuring it out along the way. Written to understand, shared to connect."
+    />
+    {items.length > 0 && <FilterBar tags={tags} kind="articles" />}
+    <div class="post-list blog-list">
+      {items.map((post) => (
+        <PostRow post={post} />
+      ))}
+    </div>
+    <div class="empty-state" id="filter-empty" hidden={items.length > 0}>
+      <h2>{items.length ? 'No articles found.' : 'The next thought starts here.'}</h2>
+      <p>
+        {items.length
+          ? 'Try a different search or choose another tag.'
+          : 'New writing will appear here when it’s ready.'}
+      </p>
+    </div>
+  </div>
+</Base>

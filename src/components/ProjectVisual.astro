@@ -1,0 +1,108 @@
+---
+/** Decorative project mockups, hidden from assistive technology. Choose notes, orbit,
+ * or signal in project frontmatter. Replace these with a real cover image when available.
+ */
+interface Props {
+  kind: 'notes' | 'orbit' | 'signal';
+}
+const { kind } = Astro.props;
+---
+
+<div class:list={['project-visual', `visual-${kind}`]} aria-hidden="true">
+  {kind === 'notes' && (
+    <div class="notes-window">
+      <div class="window-top">
+        <span class="window-dots">● ● ●</span>
+        <span>fieldnotes</span>
+        <span>⌘ K</span>
+      </div>
+      <div class="notes-body">
+        <div class="notes-sidebar">
+          <strong>My workspace</strong>
+          <span class="selected">▤ &nbsp; All notes</span>
+          <span>○ &nbsp; Ideas</span>
+          <span>◇ &nbsp; Reading list</span>
+          <div class="sidebar-label">COLLECTIONS</div>
+          <span>Design thinking</span>
+          <span>Things to build</span>
+        </div>
+        <div class="note-paper">
+          <span class="note-date">A LITTLE SPACE TO THINK</span>
+          <h3>
+            Good ideas
+            <br />
+            start here<span>.</span>
+          </h3>
+          <p>
+            Collect the small things.
+            <br />
+            Make room for the next big one.
+          </p>
+          <div class="note-lines">
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+          <span class="note-tag">✧ &nbsp; A thought worth keeping</span>
+        </div>
+      </div>
+    </div>
+  )}
+  {kind === 'orbit' && (
+    <div class="orbit-app">
+      <div class="orbit-app-head">
+        <span>◉ orbit</span>
+        <span class="orbit-avatar">Y</span>
+      </div>
+      <p class="orbit-greeting">A little progress, every day.</p>
+      <h3>
+        Your learning,
+        <br />
+        in motion.
+      </h3>
+      <div class="orbit-bottom">
+        <div class="progress-ring">
+          <span>
+            3<span>of 5 goals</span>
+          </span>
+        </div>
+        <div class="orbit-tasks">
+          <span>
+            <i class="task-done">✓</i> Read something new
+          </span>
+          <span>
+            <i class="task-done">✓</i> Make something small
+          </span>
+          <span>
+            <i></i> Share what you learned
+          </span>
+        </div>
+      </div>
+    </div>
+  )}
+  {kind === 'signal' && (
+    <div class="signal-app">
+      <div class="signal-head">
+        <strong>
+          signal<span> / overview</span>
+        </strong>
+        <span>Last 7 days</span>
+      </div>
+      <div class="signal-stat">
+        <span>The bigger picture</span>
+        <strong>Make data make sense.</strong>
+      </div>
+      <div class="chart-bars">
+        {[24, 37, 30, 56, 45, 68, 58, 76, 66, 89, 78, 96].map((height) => (
+          <i style={`--bar-height:${height}%`}></i>
+        ))}
+      </div>
+      <div class="chart-axis">
+        <span>MON</span>
+        <span>WED</span>
+        <span>FRI</span>
+        <span>SUN</span>
+      </div>
+    </div>
+  )}
+</div>

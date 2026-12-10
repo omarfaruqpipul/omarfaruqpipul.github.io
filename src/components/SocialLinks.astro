@@ -1,0 +1,27 @@
+---
+/** Social profiles shared by About and Contact. Empty demo profiles are plain
+ * text, never dummy links. Configure URLs, icons, and order in profile.yaml.
+ */
+import Icon from './Icon.astro';
+import { socials } from '../lib/data';
+---
+
+{socials.length > 0 && (
+  <div class="social-profiles">
+    {socials.map((social) =>
+      social.url ? (
+        <a class="social-profile" href={social.url}>
+          <Icon name={social.icon} size={21} />
+          <span>{social.label}</span>
+          <Icon name="link" size={15} />
+        </a>
+      ) : (
+        <div class="social-profile social-placeholder">
+          <Icon name={social.icon} size={21} />
+          <span>{social.label}</span>
+          <span class="sample-label">Sample profile</span>
+        </div>
+      ),
+    )}
+  </div>
+)}

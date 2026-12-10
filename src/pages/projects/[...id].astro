@@ -1,0 +1,83 @@
+---
+/** Static project case study. The Markdown filename determines its stable URL.
+ * Add links[] resources or optional demo/repository URLs in frontmatter.
+ */
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+import ResourceLinks from '../../components/ResourceLinks.astro';
+import ProjectDetails from '../../components/ProjectDetails.astro';
+import { projects, url, resourceLinks } from '../../lib/data';
+export async function getStaticPaths() {
+  return (await projects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<Base title={project.data.title} description={project.data.description}>
+  <div class="shell project-detail section-bottom">
+    <a class="back-link mono" href={url('/projects/')}>
+      All projects
+    </a>
+    <div class="detail-heading">
+      <div class="eyebrow">
+        {project.data.category} / {project.data.year}
+        {project.data.sample && <span class="sample-label">Illustrative case study</span>}
+      </div>
+      <h1>
+        {project.data.title}
+        <span class="accent">.</span>
+      </h1>
+      <p>{project.data.description}</p>
+    </div>
+    <div class="project-detail-visual">
+      {project.data.cover ? (
+        <Image
+          src={project.data.cover}
+          alt={project.data.coverAlt || project.data.title}
+          widths={[800, 1200]}
+          sizes="100vw"
+          loading="eager"
+        />
+      ) : (
+        <ProjectVisual kind={project.data.visual} />
+      )}
+    </div>
+    <div class="case-study-grid">
+      <aside class="case-meta">
+        <div>
+          <span class="eyebrow">Role</span>
+          <p>{project.data.role}</p>
+        </div>
+        <div>
+          <span class="eyebrow">Status</span>
+          <p>{project.data.status}</p>
+        </div>
+        <div>
+          <span class="eyebrow">Built with</span>
+          <div class="tag-list">
+            {project.data.tags.map((tag) => (
+              <span>{tag}</span>
+            ))}
+          </div>
+        </div>
+        <ResourceLinks links={resourceLinks(project.data)} />
+        <ProjectDetails project={project} expanded />
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+    <div class="article-end">
+      <span class="mono">There’s always another idea.</span>
+      <a class="text-link" href={url('/projects/')}>
+        Explore more projects{' '}
+        <span class="small-plus" aria-hidden="true">
+          +
+        </span>
+      </a>
+    </div>
+  </div>
+</Base>

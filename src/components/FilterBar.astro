@@ -1,0 +1,63 @@
+---
+/** Search and tag filtering for the project/blog indexes. Props supply the tags and label.
+ * The script filters existing HTML, so all content remains available without JavaScript.
+ */
+import Icon from './Icon.astro';
+interface Props {
+  tags: string[];
+  kind: string;
+}
+const { tags, kind } = Astro.props;
+---
+
+<div class="filter-bar js-only">
+  <div class="search-field">
+    <Icon name="search" size={18} />
+    <label class="sr-only" for="content-search">
+      Search {kind}
+    </label>
+    <input id="content-search" type="search" placeholder={`Search ${kind}…`} autocomplete="off" />
+  </div>
+  <div class="filter-tags" role="group" aria-label={`Filter ${kind} by tag`}>
+    <button class="filter-button active" data-filter="" aria-pressed="true">
+      All {kind}
+    </button>
+    {tags.map((tag) => (
+      <button class="filter-button" data-filter={tag} aria-pressed="false">
+        {tag}
+      </button>
+    ))}
+  </div>
+  <p class="sr-only" id="filter-count" role="status" aria-live="polite"></p>
+</div>
+<script>
+  const search = document.querySelector<HTMLInputElement>('#content-search');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-search]');
+  const empty = document.querySelector<HTMLElement>('#filter-empty');
+  const count = document.getElementById('filter-count');
+  let tag = '';
+  function filter() {
+    const query = search?.value.trim().toLocaleLowerCase() || '';
+    let visible = 0;
+    items.forEach((item) => {
+      const tags: string[] = JSON.parse(item.dataset.tags || '[]');
+      const match = (!tag || tags.includes(tag)) && (item.dataset.search || '').includes(query);
+      item.hidden = !match;
+      if (match) visible++;
+    });
+    if (empty) empty.hidden = visible !== 0;
+    if (count) count.textContent = `${visible} ${visible === 1 ? 'result' : 'results'}`;
+  }
+  search?.addEventListener('input', filter);
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      tag = button.dataset.filter || '';
+      buttons.forEach((b) => {
+        b.classList.toggle('active', b === button);
+        b.setAttribute('aria-pressed', String(b === button));
+      });
+      filter();
+    }),
+  );
+</script>

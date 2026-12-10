@@ -1,0 +1,31 @@
+---
+/** Replace the image path, alt text, and crop in profile.yaml. Demo images are
+ * explicitly labeled; the initials fallback is used when no image is supplied.
+ */
+import { profile, url } from '../lib/data';
+---
+
+{profile.portrait ? (
+  <figure class="portrait-frame">
+    <img
+      class="portrait"
+      src={url(profile.portrait)}
+      alt={profile.portraitAlt}
+      style={`object-position:${profile.portraitPosition}`}
+      width="800"
+      height="960"
+    />
+    {profile.portraitDemo && (
+      <figcaption class="portrait-demo">Demo photo · replace with your portrait</figcaption>
+    )}
+  </figure>
+) : (
+  <div class="monogram-art" aria-label={`${profile.name} monogram`}>
+    <div class="monogram-orbit"></div>
+    <span>
+      {profile.monogram}
+      <i>.</i>
+    </span>
+    <span class="mono monogram-caption">A WORK IN PROGRESS</span>
+  </div>
+)}

@@ -1,0 +1,40 @@
+---
+/** Project index. Publishing filters are shared with detail pages and the résumé.
+ * Add projects as Markdown files; ordering uses frontmatter order.
+ */
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { projects } from '../../lib/data';
+const items = await projects();
+const tags = [...new Set(items.flatMap((item) => item.data.tags))];
+---
+
+<Base
+  title="Projects"
+  description="An evolving collection of projects, experiments, and ideas made tangible."
+>
+  <div class="shell section-bottom">
+    <PageIntro
+      icon="project"
+      eyebrow="From what if to what’s next"
+      title="Ideas, put into practice."
+      description="A collection of projects and experiments. Some solve a problem. Others start with a question. All teach me something."
+    />
+    {items.length > 0 && <FilterBar tags={tags} kind="projects" />}
+    <div class="project-grid all-projects">
+      {items.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+    <div class="empty-state" id="filter-empty" hidden={items.length > 0}>
+      <h2>{items.length ? 'No projects found.' : 'A space for what comes next.'}</h2>
+      <p>
+        {items.length
+          ? 'Try a different search or choose another tag.'
+          : 'Projects will appear here as they’re ready to share.'}
+      </p>
+    </div>
+  </div>
+</Base>

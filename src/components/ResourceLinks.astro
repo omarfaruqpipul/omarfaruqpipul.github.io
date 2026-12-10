@@ -1,0 +1,29 @@
+---
+/** Shared labeled resources for projects, articles, studies, and research.
+ * Add links in content, not in this component. url() preserves external URLs
+ * while prefixing local PDF/document paths for GitHub Pages.
+ */
+import Icon from './Icon.astro';
+import { url } from '../lib/data';
+import type { ResourceLink } from '../lib/schemas';
+interface Props {
+  links: ResourceLink[];
+}
+const { links } = Astro.props;
+---
+
+{links.length > 0 && (
+  <ul class="resource-links">
+    {links.map((link) => (
+      <li>
+        <a
+          class:list={['resource-action', { 'resource-primary': link.primary }]}
+          href={url(link.url)}
+        >
+          <Icon name={link.icon} size={16} />
+          <span>{link.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

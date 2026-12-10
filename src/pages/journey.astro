@@ -1,0 +1,95 @@
+---
+/** Journey is entirely configured in journey.yaml: page copy, groups, order,
+ * presentation, and entries. Cards and timeline share the same entry markup.
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Icon from '../components/Icon.astro';
+import ResourceLinks from '../components/ResourceLinks.astro';
+import JourneyDetails from '../components/JourneyDetails.astro';
+import { journey, journeyConfig, journeyDate, resourceLinks } from '../lib/data';
+import { typePresentation } from '../lib/schemas';
+const sections = journeyConfig.sections
+  .filter((section) => section.enabled)
+  .map((section) => ({
+    ...section,
+    entries: journey.filter((entry) => section.types.includes(entry.type)),
+  }))
+  .filter((section) => section.entries.length);
+---
+
+<Base title="Journey" description={journeyConfig.page.description}>
+  <div class="shell section-bottom">
+    <PageIntro {...journeyConfig.page} />
+    {sections.length > 0 && (
+      <nav class="journey-section-nav" aria-label="Journey sections">
+        {sections.map((section) => (
+          <a href={`#${section.id}`}>
+            <Icon name={section.icon} size={17} />
+            {section.label}
+          </a>
+        ))}
+      </nav>
+    )}
+    {sections.map((section) => (
+      <section id={section.id} class="journey-group" aria-labelledby={`heading-${section.id}`}>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">
+              <Icon name={section.icon} size={19} />
+              {section.eyebrow}
+            </div>
+            <h2 id={`heading-${section.id}`}>
+              {section.label}
+              <span class="accent">.</span>
+            </h2>
+          </div>
+          <ResourceLinks links={section.links} />
+        </div>
+        {section.description && <p class="journey-group-description">{section.description}</p>}
+        <div class:list={[section.layout === 'timeline' ? 'timeline' : 'achievement-grid']}>
+          {section.entries.map((item) => (
+            <article
+              class:list={[section.layout === 'timeline' ? 'timeline-entry' : 'achievement-card']}
+              data-reveal
+              data-journey-entry={item.id}
+            >
+              <div class="timeline-date mono">{journeyDate(item)}</div>
+              <div
+                class:list={[
+                  section.layout === 'timeline' && 'timeline-card',
+                  'journey-entry-body',
+                ]}
+              >
+                <div class="timeline-kind">
+                  <Icon name={item.icon || typePresentation[item.type].icon} size={19} />
+                  <span>{typePresentation[item.type].label}</span>
+                  {item.sample && <span class="sample-label">Example</span>}
+                </div>
+                <h3>{item.title}</h3>
+                <p class="organization">{item.organization}</p>
+                <p class="journey-description">{item.description}</p>
+                {item.tags.length > 0 && (
+                  <div class="tag-list">
+                    {item.tags.map((tag) => (
+                      <span>{tag}</span>
+                    ))}
+                  </div>
+                )}
+                <JourneyDetails item={item}>
+                  <ResourceLinks links={resourceLinks(item)} />
+                </JourneyDetails>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+    {!sections.length && (
+      <div class="empty-state">
+        <h2>A story still unfolding.</h2>
+        <p>Education and career milestones will appear here.</p>
+      </div>
+    )}
+  </div>
+</Base>

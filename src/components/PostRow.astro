@@ -1,0 +1,37 @@
+---
+/** Article index row. Metadata comes from Markdown frontmatter, and reading time
+ * is derived from the body. Update editorial content in src/content/blog/.
+ */
+import Icon from './Icon.astro';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, readingTime, url } from '../lib/data';
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+---
+
+<article
+  class="post-row"
+  data-reveal
+  data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+  data-tags={JSON.stringify(post.data.tags)}
+>
+  <div class="post-date mono">
+    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    <span>{readingTime(post.body)} min read</span>
+  </div>
+  <div class="post-info">
+    <div class="post-category">
+      {post.data.tags[0]}
+      {post.data.sample && <span class="sample-label">Example</span>}
+    </div>
+    <h3>
+      <a href={url(`/blog/${post.id}/`)}>{post.data.title}</a>
+    </h3>
+    <p>{post.data.description}</p>
+  </div>
+  <span class="content-link-icon">
+    <Icon name="book" size={20} />
+  </span>
+</article>

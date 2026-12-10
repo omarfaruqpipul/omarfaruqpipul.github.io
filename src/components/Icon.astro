@@ -1,0 +1,27 @@
+---
+/** Render a semantic or brand icon; customize paths in src/lib/icons.ts.
+ * Icons are decorative because adjacent text/buttons supply accessible names.
+ */
+import { outlineIcons, brandIcons } from '../lib/icons';
+interface Props {
+  name: string;
+  size?: number;
+}
+const { name, size = 20 } = Astro.props;
+const brand = brandIcons[name];
+const path = brand || outlineIcons[name] || outlineIcons.link;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={brand ? 'currentColor' : 'none'}
+  stroke={brand ? 'none' : 'currentColor'}
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={path} />
+</svg>

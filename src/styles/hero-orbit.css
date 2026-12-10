@@ -1,0 +1,197 @@
+/* Homepage-only artwork. Motion is controlled by hero-orbit.ts, so the static
+ * SVG is the default and pausing also stops the particles and pointer response.
+ * Geometry is reserved from first render: animation never shifts the hero copy.
+ */
+.hero-orbit {
+  --orbit-light: #98bdff;
+  --orbit-accent: #3169df;
+  --orbit-deep: #173c85;
+  --orbit-white: #edf5ff;
+  min-width: 0;
+  margin-left: 15px;
+}
+[data-theme='dark'] .hero-orbit {
+  --orbit-light: #b1ceff;
+  --orbit-accent: #709dff;
+  --orbit-deep: #203e78;
+  --orbit-white: #f2f7ff;
+}
+.hero-orbit .hero-art {
+  position: relative;
+  aspect-ratio: 1.06;
+  width: 100%;
+  margin: 0;
+  perspective: 900px;
+  background-image: radial-gradient(var(--art-line) 0.6px, transparent 0.6px);
+  background-size: 18px 18px;
+  /* A soft edge without masking the accessible control beneath the scene. */
+  mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+}
+.orbital-depth {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+.hero-orbit .orbital-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hero-orbit .orbital-lines {
+  animation: none;
+}
+.orbit-stop-light {
+  stop-color: var(--orbit-light);
+}
+.orbit-stop-accent {
+  stop-color: var(--orbit-accent);
+}
+.orbit-stop-deep {
+  stop-color: var(--orbit-deep);
+}
+.orbit-stop-white {
+  stop-color: var(--orbit-white);
+}
+.hero-orbit .art-guide {
+  stroke: var(--art-line);
+  stroke-width: 0.8;
+}
+.orbital-marker {
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.orbital-track {
+  stroke-width: 1.2;
+}
+.orbital-signal {
+  stroke: var(--orbit-light);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.orbital-particle-halo {
+  fill: var(--orbit-accent);
+  opacity: 0.12;
+}
+.orbital-particle {
+  fill: var(--orbit-accent);
+}
+.orbital-core-lines {
+  stroke: var(--orbit-white);
+  stroke-opacity: 0.25;
+  stroke-width: 1;
+}
+.orbital-glint {
+  fill: var(--orbit-white);
+  opacity: 0.12;
+}
+.hero-orbit .art-topline,
+.hero-orbit .art-bottomline {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+}
+.hero-orbit .art-topline {
+  top: 16px;
+}
+.hero-orbit .art-bottomline {
+  bottom: 14px;
+}
+.hero-orbit .art-topline > span:last-child {
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+.hero-orbit .art-label {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.hero-orbit .art-label > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 5px 20px rgb(31 59 99 / 0.07);
+  font-size: 0.68rem;
+}
+.hero-orbit .art-label svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.hero-orbit .label-build {
+  top: 28%;
+  right: 0;
+  transform: rotate(4deg);
+}
+.hero-orbit .label-learn {
+  bottom: 19%;
+  left: 0;
+  transform: rotate(-5deg);
+}
+.hero-motion-controls {
+  min-height: 36px;
+  display: flex;
+  justify-content: flex-end;
+}
+.hero-motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--bg);
+}
+.hero-motion-toggle:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.hero-motion-symbol {
+  width: 12px;
+  text-align: center;
+}
+@media (max-width: 1100px) {
+  .hero-orbit {
+    margin-left: 20px;
+  }
+  .hero-orbit .art-label > span {
+    font-size: 0.6rem;
+    padding: 7px;
+  }
+  .hero-orbit .art-topline,
+  .hero-orbit .art-bottomline {
+    font-size: 0.45rem;
+  }
+}
+@media (max-width: 700px) {
+  .hero-orbit {
+    width: min(370px, 100%);
+    margin: 5px auto 0;
+  }
+  .hero-orbit .hero-art {
+    aspect-ratio: 1.2;
+  }
+  .hero-orbit .art-topline,
+  .hero-orbit .art-bottomline {
+    font-size: 0.48rem;
+  }
+}
+@media print {
+  .hero-motion-controls {
+    display: none;
+  }
+}

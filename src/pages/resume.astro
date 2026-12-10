@@ -1,0 +1,57 @@
+---
+/** Edit resume.yaml to organize this page; edit source entries for actual content.
+ * The complete résumé stays readable without JavaScript. The optional builder
+ * selects a print-only subset and never removes information from this page.
+ */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ResumeDocument from '../components/resume/ResumeDocument.astro';
+import PrintDialog from '../components/resume/PrintDialog.astro';
+import { profile, url } from '../lib/data';
+import { resumeSections } from '../lib/resume';
+import '../styles/resume.css';
+const sections = await resumeSections();
+---
+
+<Base title="Résumé">
+  <div class="shell resume-screen">
+    <div class="resume-toolbar">
+      <div>
+        <div class="eyebrow">
+          <Icon name="file" size={18} />A concise view of the journey
+        </div>
+        <p>Experience, education, and the work in between.</p>
+      </div>
+      <div class="resume-toolbar-actions">
+        <button class="button button-primary js-only" id="open-print-dialog" aria-haspopup="dialog">
+          <Icon name="print" size={18} />
+          Print / Save PDF
+        </button>
+        {profile.resumePdf && (
+          <a class="button button-secondary" href={url(profile.resumePdf)} download>
+            <Icon name="download" size={17} />
+            Download uploaded PDF
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="resume-editor-note js-only">
+      <Icon name="settings" size={18} />
+      <p>
+        Tailor your printout: choose sections, entries, and details. Preview one or two pages before
+        saving.
+      </p>
+    </div>
+    <ResumeDocument sections={sections} />
+    <noscript>
+      <p class="resume-noscript">
+        Use your browser’s Print command to print the full résumé. Enable JavaScript to select
+        content and preview one or two pages.
+      </p>
+    </noscript>
+  </div>
+  <PrintDialog sections={sections} />
+  <script>
+    import '../scripts/resume-print';
+  </script>
+</Base>

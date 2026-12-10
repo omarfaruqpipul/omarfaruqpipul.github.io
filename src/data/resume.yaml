@@ -1,0 +1,110 @@
+# EDIT HERE: this file is the source of truth. Use spaces, not tabs.
+# Empty optional text uses ""; empty lists use []. Keep IDs stable after publishing.
+# Comments explain how to edit each group; no README is needed.
+
+# Optional professional headline. Empty uses profile.yaml → role.
+headline: ''
+# Optional concise professional summary. Empty uses profile.yaml → description.
+summary: ''
+# Initial print selections. The print dialog can override these in this browser.
+#  The name/headline remain visible. Sample/demo labels cannot be removed by print options.
+#  Aim for one A4 page; a second is allowed. More than two pages requires trimming.
+#  Use Reset defaults in the print dialog after changing these defaults.
+print:
+  email: true
+  location: true
+  socials: true
+  portrait: false
+  descriptions: true
+  details: true
+  links: true
+# This list controls résumé order and headings. Empty sections disappear.
+#  enabled controls website visibility; selected controls the default print checkbox.
+#  entryIds: [] includes all available entries; otherwise list the exact IDs to include, in your preferred order.
+#  Journey IDs come from journey.yaml, project/article IDs are Markdown filenames without .md,
+#  skill IDs come from profile.yaml. Research combines research and publication entries.
+#  Each source entry can override its résumé summary/highlights without changing the website text.
+#  For a completely new section use source: custom, then add entries:
+#    - id: languages-spoken
+#      label: Languages
+#      source: custom
+#      icon: globe
+#      enabled: true
+#      selected: true
+#      entries:
+#        - id: spoken-languages
+#          title: Languages
+#          summary: Bengali (native), English (professional)
+#          highlights: []
+#          links: []
+sections:
+  - id: summary
+    label: Summary
+    source: summary
+    icon: user
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: education
+    label: Education
+    source: education
+    icon: graduation
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: skills
+    label: Skills
+    source: skills
+    icon: code
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: experience
+    label: Experience
+    source: experience
+    icon: briefcase
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: projects
+    label: Projects
+    source: projects
+    icon: project
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: research
+    label: Research & publications
+    source: research
+    icon: research
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: certifications
+    label: Certifications
+    source: certification
+    icon: certificate
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: awards
+    label: Awards
+    source: award
+    icon: award
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: volunteering
+    label: Volunteering
+    source: volunteering
+    icon: community
+    enabled: true
+    selected: true
+    entryIds: []
+  - id: writing
+    label: Selected writing
+    source: writing
+    icon: pen
+    enabled: true
+    selected: false
+    entryIds: []

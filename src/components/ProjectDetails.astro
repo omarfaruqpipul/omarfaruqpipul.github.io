@@ -1,0 +1,59 @@
+---
+/** Optional structured details shared by project cards and case studies.
+ * Full case studies show the details directly; index cards use an accessible disclosure.
+ */
+import type { CollectionEntry } from 'astro:content';
+import DetailList from './DetailList.astro';
+interface Props {
+  project: CollectionEntry<'projects'>;
+  expanded?: boolean;
+}
+const { project, expanded = false } = Astro.props;
+const data = project.data;
+const hasDetails =
+  data.team ||
+  data.period ||
+  data.details.length ||
+  data.contributions.length ||
+  data.outcomes.length;
+const Wrapper = expanded ? 'div' : 'details';
+---
+
+{hasDetails && (
+  <Wrapper class:list={[!expanded && 'entry-disclosure', expanded && 'project-full-details']}>
+    {!expanded && (
+      <summary>
+        Contributions & outcomes<span class="sr-only"> for {data.title}</span>
+      </summary>
+    )}
+    <div class="entry-expanded">
+      <DetailList
+        items={[
+          { label: 'Team', value: data.team },
+          { label: 'Period', value: data.period },
+          ...data.details,
+        ]}
+      />
+      {data.contributions.length > 0 && (
+        <div>
+          <p class="metadata-label">Contributions</p>
+          <ul>
+            {data.contributions.map((value) => (
+              <li>{value}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {data.outcomes.length > 0 && (
+        <div>
+          <p class="metadata-label">Outcomes</p>
+          <ul>
+            {data.outcomes.map((value) => (
+              <li>{value}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </Wrapper>
+)}

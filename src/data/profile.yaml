@@ -1,0 +1,125 @@
+# EDIT HERE: this file is the source of truth. Use spaces, not tabs.
+# Empty optional text uses ""; empty lists use []. Keep IDs stable after publishing.
+# Comments explain how to edit each group; no README is needed.
+
+# Your public name. Also used on the résumé and generated social preview.
+name: Omar Faruq
+# Two initials used in the logo and image fallback.
+monogram: OF
+# Website tagline. For a shorter résumé title, edit resume.yaml → headline.
+role: CSE graduate · Builder · Lifelong learner
+# Homepage headline. The last three words receive the accent typeface.
+intro: Curiosity, translated into things that work.
+# Homepage description. Résumé summary can override this in resume.yaml.
+description: I'm a computer science graduate exploring the space between thoughtful engineering and
+  everyday life. This is a collection of what I build, learn, and write along the way.
+# One paragraph per list item. Add or remove paragraphs freely.
+bio:
+  - I’m a Computer Science and Engineering graduate with a curiosity for how things work—and how
+    they could work better. I enjoy turning complex ideas into clear, useful experiences.
+  - This space brings together my professional journey, projects, and notes from learning in public.
+    As my interests evolve, so will the work you find here.
+# Leave empty to hide email controls. Do not put mailto: here.
+email: omarfaruqpipul@gmail.com
+# City and country; leave empty to hide.
+location: Sylhet, Bangladesh
+# Put your image in public/images/ and use /images/your-photo.webp here.
+#  Replace this path, set portraitAlt, and set portraitDemo: false for your own image.
+#  Leave empty to use the initials illustration.
+portrait: /images/demo-portrait.jpg
+# Optional separately maintained PDF in public/. Example: /resume.pdf.
+#  This download is separate from the customizable Print / Save PDF feature.
+resumePdf: ''
+# Add your actual profile URLs. Empty URLs are non-clickable placeholders in sample mode
+#  and disappear when showSamples is false. IDs must be unique and stable.
+#  Icons: github, linkedin, leetcode, codeforces, kaggle, google-scholar, globe.
+#  showOnResume controls which configured profiles are available on the résumé.
+socials:
+  - id: github
+    label: GitHub
+    icon: github
+    url: 'https://github.com/utsaho'
+    showOnResume: true
+  - id: linkedin
+    label: LinkedIn
+    icon: linkedin
+    url: ''
+    showOnResume: true
+  - id: leetcode
+    label: LeetCode
+    icon: leetcode
+    url: ''
+    showOnResume: false
+  - id: codeforces
+    label: Codeforces
+    icon: codeforces
+    url: ''
+    showOnResume: false
+  - id: kaggle
+    label: Kaggle
+    icon: kaggle
+    url: ''
+    showOnResume: false
+  - id: google-scholar
+    label: Google Scholar
+    icon: google-scholar
+    url: ''
+    showOnResume: false
+# Set false to hide every sample project, article, skill, and career entry.
+#  Replace sample data with your own and set sample: false on real entries.
+showSamples: true
+# Used on Home and About. Change the icon name to customize its appearance.
+#  Icon choices are documented in src/lib/icons.ts.
+currentFocus:
+  title: Learning. Building. Connecting the dots.
+  description:
+    Exploring software engineering, making room for personal projects, and documenting the
+    lessons along the way.
+  topics:
+    - Software engineering
+    - Thoughtful interfaces
+    - Learning in public
+  icon: compass
+# Each group needs a stable id, category, and list of items.
+#  Only list verified skills as sample: false.
+skills:
+  - id: languages
+    category: Languages
+    items:
+      - JavaScript
+      - TypeScript
+      - Python
+      - C++
+    sample: true
+  - id: web
+    category: Web & interfaces
+    items:
+      - Astro
+      - React
+      - Tailwind CSS
+      - HTML & CSS
+    sample: true
+  - id: foundations
+    category: Tools & foundations
+    items:
+      - Git
+      - SQL
+      - Data structures
+      - Problem solving
+    sample: true
+# Each item has a label and semantic icon. Add as many interests as you need.
+interests:
+  - label: Useful software
+    icon: code
+  - label: Human-centered design
+    icon: design
+  - label: Open knowledge
+    icon: book
+# Optional list of research topics. An empty list hides the section.
+researchInterests: []
+# Describe your real image after replacing the demo.
+portraitAlt: Demo stock portrait; replace with your own photo
+# Keep true for the demo so it is never presented as your actual photo.
+portraitDemo: true
+# CSS object-position: horizontal and vertical crop, for example 50% 35%.
+portraitPosition: 50% 35%

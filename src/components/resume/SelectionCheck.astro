@@ -1,0 +1,21 @@
+---
+/** One selection control. Defaults come from resume.yaml and source overrides.
+ * Browser preferences are stored separately; source content is never modified.
+ */
+interface Props {
+  choice: string;
+  label: string;
+  selected: boolean;
+}
+const { choice, label, selected } = Astro.props;
+---
+
+<label class="selection-check">
+  <input
+    type="checkbox"
+    data-selection={choice}
+    data-default={String(selected)}
+    checked={selected}
+  />
+  <span>{label}</span>
+</label>

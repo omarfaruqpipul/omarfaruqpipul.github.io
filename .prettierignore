@@ -1,0 +1,8 @@
+# Generated/dependency files are intentionally not hand-formatted or commented.
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+package-lock.json
+public/

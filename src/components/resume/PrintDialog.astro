@@ -1,0 +1,155 @@
+---
+/** Print configuration dialog. Controls and document use identical stable keys.
+ * Native <dialog> supplies modal focus handling; the client script builds the
+ * measured pages and mirrors them into the visual preview.
+ */
+import Icon from '../Icon.astro';
+import SelectionCheck from './SelectionCheck.astro';
+import { profile } from '../../lib/data';
+import { resumeConfig, detailKey, type ResumeSection } from '../../lib/resume';
+interface Props {
+  sections: ResumeSection[];
+}
+const { sections } = Astro.props;
+const defaults = resumeConfig.print;
+---
+
+<dialog id="resume-print-dialog" aria-labelledby="print-dialog-title">
+  <header class="print-dialog-header">
+    <div>
+      <div class="eyebrow">
+        <Icon name="settings" size={17} />
+        Make it your résumé
+      </div>
+      <h2 id="print-dialog-title">Choose what to include</h2>
+    </div>
+    <button type="button" class="icon-button" data-close-print aria-label="Close print options">
+      <Icon name="close" />
+    </button>
+  </header>
+  <div class="print-dialog-body">
+    <aside class="print-options" aria-label="Résumé content selection">
+      <div class="print-selection-actions">
+        <button type="button" data-select-all>
+          Select all
+        </button>
+        <button type="button" data-clear-all>
+          Clear
+        </button>
+        <button type="button" data-reset-selection>
+          Reset defaults
+        </button>
+      </div>
+      <p class="selection-help">
+        Your name and headline stay visible. Choose sections and individual details below.
+      </p>
+      <fieldset class="print-contact-options">
+        <legend>Contact & portrait</legend>
+        {profile.email && (
+          <SelectionCheck choice="contact:email" label="Email" selected={defaults.email} />
+        )}
+        {profile.location && (
+          <SelectionCheck choice="contact:location" label="Location" selected={defaults.location} />
+        )}
+        {profile.socials
+          .filter((s) => s.url && s.showOnResume)
+          .map((social) => (
+            <SelectionCheck
+              choice={`contact:${social.id}`}
+              label={social.label}
+              selected={defaults.socials}
+            />
+          ))}
+        {profile.portrait && (
+          <SelectionCheck
+            choice="contact:portrait"
+            label={profile.portraitDemo ? 'Portrait (demo photo)' : 'Portrait'}
+            selected={defaults.portrait}
+          />
+        )}
+      </fieldset>
+      {sections.map((section) => (
+        <fieldset class="print-section-options" data-control-section={section.id}>
+          <legend>
+            <Icon name={section.icon} size={17} />
+            <SelectionCheck
+              choice={`section:${section.id}`}
+              label={section.label}
+              selected={section.selected}
+            />
+          </legend>
+          <div class="section-entry-options">
+            {section.entries.map((entry) => {
+              const key = `${section.id}:${entry.id}`;
+              return (
+                <div class="print-entry-options" data-control-entry={key}>
+                  <SelectionCheck
+                    choice={`entry:${key}`}
+                    label={entry.title || section.label}
+                    selected={entry.selected}
+                  />
+                  <details class="entry-detail-options">
+                    <summary>Choose details</summary>
+                    {entry.summary && (
+                      <SelectionCheck
+                        choice={`description:${key}`}
+                        label={entry.compact ? entry.summary : 'Summary / description'}
+                        selected={defaults.descriptions}
+                      />
+                    )}
+                    {entry.details.map((detail) => (
+                      <SelectionCheck
+                        choice={`detail:${key}:${detailKey(detail)}`}
+                        label={detail}
+                        selected={defaults.details}
+                      />
+                    ))}
+                    {entry.highlights.map((highlight, index) => (
+                      <SelectionCheck
+                        choice={`highlight:${key}:${detailKey(highlight)}:${entry.highlights.slice(0, index).filter((text) => text === highlight).length}`}
+                        label={highlight}
+                        selected={true}
+                      />
+                    ))}
+                    {entry.links.map((link) => (
+                      <SelectionCheck
+                        choice={`link:${key}:${detailKey(link.label + link.url)}`}
+                        label={`Link: ${link.label}`}
+                        selected={defaults.links}
+                      />
+                    ))}
+                  </details>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+    </aside>
+    <section class="print-preview" aria-label="A4 résumé preview">
+      <div class="preview-heading">
+        <span>PRINT PREVIEW</span>
+        <span data-preview-count>Preparing…</span>
+      </div>
+      <div id="resume-preview-pages"></div>
+    </section>
+  </div>
+  <footer class="print-dialog-footer">
+    <div>
+      <p id="print-status" role="status" aria-live="polite">
+        Preparing your résumé…
+      </p>
+      <p class="print-instructions">A4 · 100% scale · browser headers and footers off</p>
+    </div>
+    <button type="button" class="button button-primary" id="print-selected" disabled>
+      <Icon name="print" size={18} />
+      Print / Save PDF
+    </button>
+  </footer>
+</dialog>
+<!-- Kept outside the modal: fixed-position dialogs can truncate multipage printing. -->
+<div id="resume-print-output" aria-hidden="true" inert></div>
+<div id="resume-print-blocked">
+  Open “Print / Save PDF” on the résumé page and choose content that fits within two pages before
+  printing.
+</div>

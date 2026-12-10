@@ -1,0 +1,88 @@
+---
+/** Type-specific metadata stays visible; longer material uses native details,
+ * which works without JavaScript. Edit entries in journey.yaml, not here.
+ * Résumé formatting is independent in lib/data.ts → journeyDetails().
+ */
+import DetailList from './DetailList.astro';
+import { formatMonth, url, type JourneyEntry } from '../lib/data';
+import { authorName } from '../lib/schemas';
+interface Props {
+  item: JourneyEntry;
+}
+const { item } = Astro.props;
+const metadata = [
+  { label: 'Location', value: item.location },
+  { label: 'Employment', value: item.employmentType },
+  { label: 'Venue', value: item.venue },
+  { label: 'Status', value: item.status },
+  { label: 'Credential ID', value: item.credentialId },
+  { label: 'Expires', value: item.expires ? formatMonth(item.expires) : undefined },
+];
+const academic = [
+  { label: 'Coursework', value: item.coursework.join(', ') },
+  { label: 'Thesis', value: item.thesis },
+  { label: 'Grade', value: item.grade },
+  ...item.details,
+];
+const hasDetails =
+  item.abstract ||
+  item.citation ||
+  item.highlights.length ||
+  academic.some((detail) => detail.value);
+const disclosure =
+  item.type === 'publication'
+    ? 'Abstract & details'
+    : item.type === 'certification'
+      ? 'Learning & credential details'
+      : item.type === 'education'
+        ? 'Study details'
+        : 'Contributions & details';
+---
+
+{item.authors.length > 0 && (
+  <p class="entry-authors">
+    <span class="metadata-label">Authors</span>
+    {item.authors.map((author, index) => (
+      <>
+        {index > 0 && ', '}
+        {typeof author !== 'string' && author.url ? (
+          <a href={url(author.url)}>{authorName(author)}</a>
+        ) : (
+          <span>{authorName(author)}</span>
+        )}
+      </>
+    ))}
+  </p>
+)}
+<DetailList items={metadata} />
+<slot />
+{hasDetails && (
+  <details class="entry-disclosure">
+    <summary>
+      {disclosure}
+      <span class="sr-only"> for {item.title}</span>
+    </summary>
+    <div class="entry-expanded">
+      {item.abstract && (
+        <div>
+          <p class="metadata-label">Abstract</p>
+          <p>{item.abstract}</p>
+        </div>
+      )}
+      <DetailList items={academic} />
+      {item.highlights.length > 0 && (
+        <ul>
+          {item.highlights.map((highlight) => (
+            <li>{highlight}</li>
+          ))}
+        </ul>
+      )}
+      {item.citation && (
+        <div>
+          <p class="metadata-label">Citation</p>
+          <blockquote class="entry-citation">{item.citation}</blockquote>
+        </div>
+      )}
+    </div>
+  </details>
+)}

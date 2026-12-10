@@ -1,0 +1,76 @@
+---
+/** Project overview card. Edit project Markdown frontmatter for text/tags/cover.
+ * A local cover image replaces the decorative concept illustration when supplied.
+ */
+import Icon from './Icon.astro';
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import ProjectVisual from './ProjectVisual.astro';
+import ResourceLinks from './ResourceLinks.astro';
+import DetailList from './DetailList.astro';
+import ProjectDetails from './ProjectDetails.astro';
+import { url, resourceLinks } from '../lib/data';
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+---
+
+<article
+  class="project-card"
+  data-reveal
+  data-search={`${project.data.title} ${project.data.description} ${project.data.tags.join(' ')}`.toLowerCase()}
+  data-tags={JSON.stringify(project.data.tags)}
+>
+  <a
+    class="project-image-link"
+    href={url(`/projects/${project.id}/`)}
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    {project.data.cover ? (
+      <Image
+        src={project.data.cover}
+        alt={project.data.coverAlt || ''}
+        widths={[480, 800]}
+        sizes="(max-width: 700px) 100vw, 50vw"
+        class="project-cover"
+      />
+    ) : (
+      <ProjectVisual kind={project.data.visual} />
+    )}
+  </a>
+  <div class="project-card-meta">
+    <span class="mono">
+      {project.data.category} <span class="meta-separator">/</span> {project.data.year}
+    </span>
+    {project.data.sample && <span class="sample-label">Example</span>}
+  </div>
+  <h3>
+    <a href={url(`/projects/${project.id}/`)}>
+      {project.data.title}
+      <span class="content-link-icon">
+        <Icon name="project" size={20} />
+      </span>
+    </a>
+  </h3>
+  <p>{project.data.description}</p>
+  <DetailList
+    items={[
+      { label: 'Role', value: project.data.role },
+      { label: 'Status', value: project.data.status },
+    ]}
+  />
+  <div class="tag-list">
+    {project.data.tags.map((tag) => (
+      <span>{tag}</span>
+    ))}
+  </div>
+  <ResourceLinks
+    links={[
+      { label: 'Case study', url: `/projects/${project.id}/`, icon: 'book', primary: true },
+      ...resourceLinks(project.data),
+    ]}
+  />
+  <ProjectDetails project={project} />
+</article>

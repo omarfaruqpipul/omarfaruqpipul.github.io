@@ -1,0 +1,126 @@
+---
+/** Static article page with heading-derived contents and related writing.
+ * Edit Markdown for the body and links[] for references, datasets, or related URLs.
+ */
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PostRow from '../../components/PostRow.astro';
+import ResourceLinks from '../../components/ResourceLinks.astro';
+import { posts, formatDate, readingTime, profile, url } from '../../lib/data';
+import deployment from '../../../site.config.mjs';
+export async function getStaticPaths() {
+  return (await posts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const related = (await posts())
+  .filter((item) => item.id !== post.id)
+  .sort(
+    (a, b) =>
+      Number(b.data.tags.some((t) => post.data.tags.includes(t))) -
+      Number(a.data.tags.some((t) => post.data.tags.includes(t))),
+  )
+  .slice(0, 2);
+---
+
+<Base title={post.data.title} description={post.data.description} article>
+  <div class="shell article-page">
+    <a class="back-link mono" href={url('/blog/')}>
+      All writing
+    </a>
+    <header class="article-heading">
+      <div class="eyebrow">
+        {post.data.tags.join(' / ')}
+        {post.data.sample && <span class="sample-label">Example article</span>}
+      </div>
+      <h1>{post.data.title}</h1>
+      <p>{post.data.description}</p>
+      <div class="article-byline">
+        <span class="byline-avatar">{profile.monogram}</span>
+        <span>{post.data.sample ? 'Portfolio example' : profile.name}</span>
+        <span class="byline-divider">/</span>
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span class="byline-divider">/</span>
+        <span>{readingTime(post.body)} min read</span>
+      </div>
+      {post.data.updated && (
+        <p class="updated-date mono">Updated {formatDate(post.data.updated)}</p>
+      )}
+    </header>
+    {post.data.cover && (
+      <Image
+        class="article-cover"
+        src={post.data.cover}
+        alt={post.data.coverAlt || ''}
+        widths={[800, 1200]}
+        sizes="100vw"
+        loading="eager"
+      />
+    )}
+    <div class="article-layout">
+      <aside class="article-toc">
+        {headings.some((h) => h.depth === 2) && (
+          <nav aria-label="Table of contents">
+            <span class="eyebrow">In this article</span>
+            {headings
+              .filter((h) => h.depth === 2)
+              .map((heading) => (
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              ))}
+          </nav>
+        )}
+      </aside>
+      <article class="prose article-prose">
+        <Content />
+        {post.data.links.length > 0 && (
+          <section class="article-resources">
+            <h2>Related resources</h2>
+            <ResourceLinks links={post.data.links} />
+          </section>
+        )}
+        <div class="article-tags tag-list">
+          {post.data.tags.map((tag) => (
+            <span>{tag}</span>
+          ))}
+        </div>
+      </article>
+    </div>
+    <div class="article-end">
+      <span class="mono">Thanks for reading.</span>
+      <a class="text-link" href={url('/contact/')}>
+        Continue the conversation{' '}
+        <span class="small-plus" aria-hidden="true">
+          +
+        </span>
+      </a>
+    </div>
+    {related.length > 0 && (
+      <section class="section-block">
+        <div class="section-heading">
+          <h2>
+            Keep exploring<span class="accent">.</span>
+          </h2>
+        </div>
+        {related.map((item) => (
+          <PostRow post={item} />
+        ))}
+      </section>
+    )}
+  </div>
+  {deployment.origin && !post.data.sample && (
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.data.title,
+        description: post.data.description,
+        datePublished: post.data.date.toISOString(),
+        dateModified: (post.data.updated || post.data.date).toISOString(),
+        author: { '@type': 'Person', name: profile.name, url: deployment.origin + url('/about/') },
+        mainEntityOfPage: deployment.origin + url(`/blog/${post.id}/`),
+      }).replace(/</g, '\\u003c')}
+    />
+  )}
+</Base>

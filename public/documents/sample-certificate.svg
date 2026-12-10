@@ -1,0 +1,15 @@
+<!-- Demo asset, not a credential. Replace its journey.yaml URL with your certificate or verification page. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-labelledby="title desc">
+  <title id="title">Demonstration certificate — not a real credential</title>
+  <desc id="desc">A placeholder showing where a certificate would appear. No achievement or accreditation is claimed.</desc>
+  <rect width="1000" height="700" fill="#f8fafc"/>
+  <rect x="30" y="30" width="940" height="640" rx="12" fill="white" stroke="#245bd7" stroke-width="3"/>
+  <g text-anchor="middle" font-family="system-ui, sans-serif" fill="#17243b">
+    <text x="500" y="150" font-size="22" letter-spacing="3" fill="#245bd7">PORTFOLIO DEMONSTRATION</text>
+    <text x="500" y="255" font-size="42">Web Development Foundations</text>
+    <text x="500" y="330" font-size="25">Example Learning Platform</text>
+    <text x="500" y="410" font-size="22">Credential ID: DEMO-ONLY</text>
+    <text x="500" y="505" font-size="26" font-weight="700">Not a real certificate</text>
+    <text x="500" y="550" font-size="20">Replace with your actual credential document.</text>
+  </g>
+</svg>

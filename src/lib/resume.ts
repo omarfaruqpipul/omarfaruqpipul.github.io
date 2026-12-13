@@ -48,6 +48,8 @@ const schema = z.object({
         id: z.string().regex(/^[a-z0-9_-]+$/),
         label: z.string(),
         icon: iconSchema,
+        // Placement controls both the website and the measured A4 print columns.
+        placement: z.enum(['full', 'main', 'sidebar']).default('main'),
         source: z.enum([
           'summary',
           'skills',
@@ -90,6 +92,7 @@ export interface ResumeSection {
   id: string;
   label: string;
   icon: string;
+  placement: 'full' | 'main' | 'sidebar';
   selected: boolean;
   entries: ResumeEntry[];
 }
@@ -148,7 +151,9 @@ export async function resumeSections(): Promise<ResumeSection[]> {
             subtitle: p.data.role,
             summary: p.data.resume.summary ?? p.data.description,
             highlights: p.data.resume.highlights ?? [],
-            details: p.data.tags.length ? [`Technologies: ${p.data.tags.join(', ')}`] : [],
+            details:
+              p.data.resume.details ??
+              (p.data.tags.length ? [`Technologies: ${p.data.tags.join(', ')}`] : []),
             links: resourceLinks(p.data),
             selected: p.data.resume.selected,
             sample: p.data.sample,
@@ -193,7 +198,7 @@ export async function resumeSections(): Promise<ResumeSection[]> {
             date: journeyDate(entry),
             summary: entry.resume.summary ?? entry.description,
             highlights: entry.resume.highlights ?? entry.highlights,
-            details: journeyDetails(entry),
+            details: entry.resume.details ?? journeyDetails(entry),
             links: resourceLinks(entry),
             selected: entry.resume.selected,
             sample: entry.sample,
@@ -211,6 +216,7 @@ export async function resumeSections(): Promise<ResumeSection[]> {
         id: section.id,
         label: section.label,
         icon: section.icon,
+        placement: section.placement,
         selected: section.selected,
         entries,
       });

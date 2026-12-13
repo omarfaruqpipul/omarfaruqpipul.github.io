@@ -83,104 +83,146 @@ if (source && dialog && output && preview && opener && printButton && status && 
     return clone;
   }
 
+  /** Each page has a shared top and two independent columns. Fill full-width
+   * sections first, then flow each column through the same sequence of pages.
+   * Measure the real available height: never scale fonts or discard blocks.
+   */
   function paginate(documentCopy: HTMLElement, compact: boolean) {
     output!.replaceChildren();
-    const sheets: HTMLElement[] = [];
+    type Placement = 'full' | 'main' | 'sidebar';
+    const sheets: {
+      sheet: HTMLElement;
+      body: HTMLElement;
+      full: HTMLElement;
+      main: HTMLElement;
+      sidebar: HTMLElement;
+    }[] = [];
     const oversized = new Set<string>();
-    let body: HTMLElement;
-    function newSheet() {
+    function getSheet(index: number) {
+      if (sheets[index]) return sheets[index];
       const sheet = document.createElement('div');
       sheet.className = `resume-sheet${compact ? ' density-compact' : ''}`;
-      body = document.createElement('div');
+      const body = document.createElement('div');
       body.className = 'resume-sheet-content';
+      const header =
+        index === 0
+          ? (documentCopy.querySelector('.cv-header')!.cloneNode(true) as HTMLElement)
+          : document.createElement('p');
+      if (index > 0) {
+        header.className = 'cv-running-header';
+        header.textContent = `${documentCopy.querySelector('.cv-name')?.textContent || 'Résumé'} · continued`;
+      }
+      const full = document.createElement('div');
+      full.className = 'cv-full';
+      const columns = document.createElement('div');
+      columns.className = 'cv-columns';
+      const main = document.createElement('div');
+      main.className = 'cv-column cv-main';
+      const sidebar = document.createElement('div');
+      sidebar.className = 'cv-column cv-sidebar';
+      columns.append(main, sidebar);
+      body.append(header, full, columns);
       sheet.append(body);
       output!.append(sheet);
-      sheets.push(sheet);
-      if (sheets.length > 1) {
-        const running = document.createElement('p');
-        running.className = 'cv-running-header';
-        running.textContent = `${documentCopy.querySelector('.cv-name')?.textContent || 'Résumé'} · continued`;
-        body.append(running);
+      const record = { sheet, body, full, main, sidebar };
+      sheets.push(record);
+      if (header.getBoundingClientRect().height > body.clientHeight)
+        oversized.add('Identity/contact header');
+      return record;
+    }
+    getSheet(0);
+    function flow(placement: Placement, startPage: number) {
+      let pageIndex = startPage;
+      let target = getSheet(pageIndex)[placement];
+      function fits() {
+        const page = getSheet(pageIndex);
+        // Full-width sections determine the space left for the two columns.
+        // Column boxes have a fixed available height, even when their text overflows.
+        return placement === 'full'
+          ? page.full.getBoundingClientRect().bottom <=
+              page.body.getBoundingClientRect().bottom + 0.5
+          : target.scrollHeight <= target.clientHeight + 1 &&
+              target.scrollWidth <= target.clientWidth + 1;
       }
-      return body;
-    }
-    function fits() {
-      return body.scrollHeight <= body.clientHeight + 1;
-    }
-    function makeGroup(original: HTMLElement) {
-      const group = document.createElement('section');
-      group.className = 'cv-section';
-      group.append(original.querySelector('.cv-section-title')!.cloneNode(true));
-      body.append(group);
-      return group;
-    }
-    newSheet().append(documentCopy.querySelector('.cv-header')!.cloneNode(true));
-    if (!fits()) oversized.add('Identity/contact header');
-    for (const originalGroup of documentCopy.querySelectorAll<HTMLElement>('.cv-section')) {
-      let group: HTMLElement | undefined;
-      for (const originalEntry of originalGroup.querySelectorAll<HTMLElement>('.cv-entry')) {
-        if (!group) group = makeGroup(originalGroup);
-        let entry = originalEntry.cloneNode(true) as HTMLElement;
-        group.append(entry);
-        if (fits()) continue;
-        entry.remove();
-        if (!group.querySelector('.cv-entry')) {
-          group.remove();
-          group = undefined;
-        }
-        // Try the complete entry on a fresh sheet before splitting it.
-        const hasContent = !!body!.querySelector('.cv-header, .cv-entry');
-        if (hasContent) newSheet();
-        group = makeGroup(originalGroup);
-        group.append(entry);
-        if (fits()) continue;
-        entry.remove();
-        const lead = originalEntry.querySelector<HTMLElement>('.cv-entry-lead');
-        const blocks = [...originalEntry.children].filter((node) => node !== lead);
-        const label =
-          lead?.querySelector('h3')?.textContent?.trim() ||
-          originalGroup.querySelector('h2')!.textContent!;
-        function fragment(continued: boolean) {
-          const piece = document.createElement('article');
-          piece.className = originalEntry.className;
-          if (lead) {
-            const heading = lead.cloneNode(true) as HTMLElement;
-            if (continued) {
-              const title = heading.querySelector('h3');
-              if (title) title.append(' (continued)');
-            }
-            piece.append(heading);
-          }
-          group!.append(piece);
-          return piece;
-        }
-        entry = fragment(false);
-        if (!fits()) oversized.add(label);
-        for (const originalBlock of blocks) {
-          const block = originalBlock.cloneNode(true) as HTMLElement;
-          entry.append(block);
+      function nextPage() {
+        pageIndex++;
+        target = getSheet(pageIndex)[placement];
+      }
+      function makeGroup(original: HTMLElement) {
+        const group = original.cloneNode(false) as HTMLElement;
+        group.append(original.querySelector('.cv-section-title')!.cloneNode(true));
+        target.append(group);
+        return group;
+      }
+      const groups = [...documentCopy.querySelectorAll<HTMLElement>('.cv-section')].filter(
+        (section) => (section.dataset.placement || 'main') === placement,
+      );
+      for (const originalGroup of groups) {
+        let group: HTMLElement | undefined;
+        for (const originalEntry of originalGroup.querySelectorAll<HTMLElement>('.cv-entry')) {
+          if (!group) group = makeGroup(originalGroup);
+          let entry = originalEntry.cloneNode(true) as HTMLElement;
+          group.append(entry);
           if (fits()) continue;
-          block.remove();
-          // A fresh page is only useful after at least one real content block.
-          const hasBlock = [...entry.children].some(
-            (node) => !node.classList.contains('cv-entry-lead'),
-          );
-          if (hasBlock) {
-            newSheet();
-            group = makeGroup(originalGroup);
-            entry = fragment(true);
+          entry.remove();
+          if (!group.querySelector('.cv-entry')) {
+            group.remove();
+            group = undefined;
           }
-          entry.append(block);
-          if (!fits()) {
-            oversized.add(label);
-            sheets.at(-1)!.classList.add('sheet-overflow');
+          // Try a complete entry on a fresh page before splitting its blocks.
+          // Do not create an empty continuation page for an oversized first entry.
+          if (
+            target.querySelector('.cv-entry') ||
+            pageIndex === 0 ||
+            (getSheet(pageIndex).full.children.length && placement !== 'full')
+          )
+            nextPage();
+          group = makeGroup(originalGroup);
+          group.append(entry);
+          if (fits()) continue;
+          entry.remove();
+          const lead = originalEntry.querySelector<HTMLElement>('.cv-entry-lead');
+          const blocks = [...originalEntry.children].filter((node) => node !== lead);
+          const label =
+            lead?.querySelector('h3')?.textContent?.trim() ||
+            originalGroup.querySelector('h2')!.textContent!;
+          function fragment(continued: boolean) {
+            const piece = originalEntry.cloneNode(false) as HTMLElement;
+            if (lead) {
+              const heading = lead.cloneNode(true) as HTMLElement;
+              if (continued) heading.querySelector('h3')?.append(' (continued)');
+              piece.append(heading);
+            }
+            group!.append(piece);
+            return piece;
+          }
+          entry = fragment(false);
+          if (!fits()) oversized.add(label);
+          for (const originalBlock of blocks) {
+            const block = originalBlock.cloneNode(true) as HTMLElement;
+            entry.append(block);
+            if (fits()) continue;
+            block.remove();
+            if ([...entry.children].some((node) => !node.classList.contains('cv-entry-lead'))) {
+              nextPage();
+              group = makeGroup(originalGroup);
+              entry = fragment(true);
+            }
+            entry.append(block);
+            if (!fits()) {
+              oversized.add(label);
+              getSheet(pageIndex).sheet.classList.add('sheet-overflow');
+            }
           }
         }
       }
+      return pageIndex;
     }
-    // A failed whole-entry attempt can leave a header-only page. Remove any
-    // continuation sheet without an entry; never remove the identity page.
-    for (const sheet of sheets.slice(1)) if (!sheet.querySelector('.cv-entry')) sheet.remove();
+    const firstColumnPage = flow('full', 0);
+    flow('main', firstColumnPage);
+    flow('sidebar', firstColumnPage);
+    // Remove only truly empty continuation pages, never selected content.
+    for (const { sheet } of sheets.slice(1)) if (!sheet.querySelector('.cv-entry')) sheet.remove();
     const actual = [...output!.querySelectorAll<HTMLElement>('.resume-sheet')];
     actual.forEach((sheet, index) => {
       const footer = document.createElement('div');
@@ -228,7 +270,7 @@ if (source && dialog && output && preview && opener && printButton && status && 
     if (result.count > 1 && !result.oversized.length) {
       const normalCount = result.count;
       const compact = paginate(selected, true);
-      // Compact spacing is used only if it reduces the page count; font size stays 10.5pt.
+      // Compact spacing is used only if it reduces the page count; font size stays 10pt.
       result = compact.count < normalCount ? compact : paginate(selected, false);
     }
     valid = result.sections > 0 && result.count <= 2 && !result.oversized.length;

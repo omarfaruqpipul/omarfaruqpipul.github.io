@@ -17,29 +17,34 @@ const { project } = Astro.props;
 ---
 
 <article
-  class="project-card"
+  class:list={[
+    'project-card',
+    !project.data.cover && project.data.visual === 'none' && 'project-card-text',
+  ]}
   data-reveal
   data-search={`${project.data.title} ${project.data.description} ${project.data.tags.join(' ')}`.toLowerCase()}
   data-tags={JSON.stringify(project.data.tags)}
 >
-  <a
-    class="project-image-link"
-    href={url(`/projects/${project.id}/`)}
-    tabindex="-1"
-    aria-hidden="true"
-  >
-    {project.data.cover ? (
-      <Image
-        src={project.data.cover}
-        alt={project.data.coverAlt || ''}
-        widths={[480, 800]}
-        sizes="(max-width: 700px) 100vw, 50vw"
-        class="project-cover"
-      />
-    ) : (
-      <ProjectVisual kind={project.data.visual} />
-    )}
-  </a>
+  {(project.data.cover || project.data.visual !== 'none') && (
+    <a
+      class="project-image-link"
+      href={url(`/projects/${project.id}/`)}
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      {project.data.cover ? (
+        <Image
+          src={project.data.cover}
+          alt={project.data.coverAlt || ''}
+          widths={[480, 800]}
+          sizes="(max-width: 700px) 100vw, 50vw"
+          class="project-cover"
+        />
+      ) : project.data.visual !== 'none' ? (
+        <ProjectVisual kind={project.data.visual} />
+      ) : null}
+    </a>
+  )}
   <div class="project-card-meta">
     <span class="mono">
       {project.data.category} <span class="meta-separator">/</span> {project.data.year}

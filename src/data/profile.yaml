@@ -3,22 +3,26 @@
 # Comments explain how to edit each group; no README is needed.
 
 # Your public name. Also used on the résumé and generated social preview.
-name: Omar Faruq
+name: Md Omar Faruq Pipul
 # Two initials used in the logo and image fallback.
 monogram: OF
 # Website tagline. For a shorter résumé title, edit resume.yaml → headline.
-role: CSE graduate · Builder · Lifelong learner
-# Homepage headline. The last three words receive the accent typeface.
-intro: Curiosity, translated into things that work.
+role: Technical Support Engineer · CSE Graduate
 # Homepage description. Résumé summary can override this in resume.yaml.
-description: I'm a computer science graduate exploring the space between thoughtful engineering and
-  everyday life. This is a collection of what I build, learn, and write along the way.
+description: I support ThemeWagon dashboards through debugging and code fixes,
+  and build web applications with React, Node.js, Express, and MongoDB.
 # One paragraph per list item. Add or remove paragraphs freely.
 bio:
-  - I’m a Computer Science and Engineering graduate with a curiosity for how things work—and how
-    they could work better. I enjoy turning complex ideas into clear, useful experiences.
-  - This space brings together my professional journey, projects, and notes from learning in public.
-    As my interests evolve, so will the work you find here.
+  - I’m a Computer Science and Engineering graduate from Leading University,
+    Sylhet. I completed my B.Sc. (Honours) in 2024.
+  - Since March 2025, I have worked as a Technical Support Engineer at
+    ThemeWagon, Technext Limited. I investigate dashboard issues, debug template
+    code, implement fixes, guide customers through customization, and help
+    maintain the ThemeWagon website.
+  - My undergraduate project, BD BUS, is a full-stack bus booking application
+    built with React, Node.js, Express, and MongoDB. My interests include
+    software engineering and architecture, which I plan to develop further
+    through postgraduate study.
 # Leave empty to hide email controls. Do not put mailto: here.
 email: omarfaruqpipul@gmail.com
 # City and country; leave empty to hide.
@@ -26,7 +30,7 @@ location: Sylhet, Bangladesh
 # Put your image in public/images/ and use /images/your-photo.webp here.
 #  Replace this path, set portraitAlt, and set portraitDemo: false for your own image.
 #  Leave empty to use the initials illustration.
-portrait: /images/demo-portrait.jpg
+portrait: /images/omar-faruq-pipul.png
 # Optional separately maintained PDF in public/. Example: /resume.pdf.
 #  This download is separate from the customizable Print / Save PDF feature.
 resumePdf: ''
@@ -67,59 +71,45 @@ socials:
     showOnResume: false
 # Set false to hide every sample project, article, skill, and career entry.
 #  Replace sample data with your own and set sample: false on real entries.
-showSamples: true
-# Used on Home and About. Change the icon name to customize its appearance.
-#  Icon choices are documented in src/lib/icons.ts.
-currentFocus:
-  title: Learning. Building. Connecting the dots.
-  description:
-    Exploring software engineering, making room for personal projects, and documenting the
-    lessons along the way.
-  topics:
-    - Software engineering
-    - Thoughtful interfaces
-    - Learning in public
-  icon: compass
+showSamples: false
 # Each group needs a stable id, category, and list of items.
 #  Only list verified skills as sample: false.
 skills:
   - id: languages
-    category: Languages
+    category: Programming languages
     items:
       - JavaScript
       - TypeScript
-      - Python
-      - C++
-    sample: true
+    sample: false
   - id: web
-    category: Web & interfaces
+    category: Frontend
     items:
-      - Astro
       - React
+      - HTML
+      - CSS
       - Tailwind CSS
-      - HTML & CSS
-    sample: true
-  - id: foundations
-    category: Tools & foundations
+      - Bootstrap
+    sample: false
+  - id: backend
+    category: Backend & data
+    items:
+      - Node.js
+      - Express.js
+      - MongoDB
+    sample: false
+  - id: tools
+    category: Tools & documentation
     items:
       - Git
-      - SQL
-      - Data structures
-      - Problem solving
-    sample: true
-# Each item has a label and semantic icon. Add as many interests as you need.
-interests:
-  - label: Useful software
-    icon: code
-  - label: Human-centered design
-    icon: design
-  - label: Open knowledge
-    icon: book
+      - LaTeX
+      - Microsoft Office
+      - LibreOffice
+    sample: false
 # Optional list of research topics. An empty list hides the section.
 researchInterests: []
 # Describe your real image after replacing the demo.
-portraitAlt: Demo stock portrait; replace with your own photo
+portraitAlt: Portrait of Md Omar Faruq Pipul wearing a blue shirt and navy tie
 # Keep true for the demo so it is never presented as your actual photo.
-portraitDemo: true
+portraitDemo: false
 # CSS object-position: horizontal and vertical crop, for example 50% 35%.
-portraitPosition: 50% 35%
+portraitPosition: 50% 30%

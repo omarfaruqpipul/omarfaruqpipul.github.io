@@ -9,6 +9,9 @@ import journeyText from '../data/journey.yaml?raw';
 import { getCollection } from 'astro:content';
 import { withBase } from './urls.mjs';
 import { isPublished } from './publishing.mjs';
+import { compareJourneyDates, validJourneyRange } from './journey-dates.mjs';
+// Shared by Home, Journey, and Résumé, including year-only and undated entries.
+export { formatJourneyDate as formatMonth, journeyDate } from './journey-dates.mjs';
 import {
   iconSchema,
   journeyTypeSchema,
@@ -29,7 +32,6 @@ const profileSchema = z.object({
   name: z.string().min(1),
   monogram: z.string().min(1),
   role: z.string(),
-  intro: z.string(),
   description: z.string(),
   bio: z.array(z.string()),
   email: z.union([z.literal(''), z.email()]),
@@ -57,12 +59,6 @@ const profileSchema = z.object({
       'Social IDs must be unique',
     ),
   showSamples: z.boolean(),
-  currentFocus: z.object({
-    title: z.string(),
-    description: z.string(),
-    topics: z.array(z.string()),
-    icon: iconSchema.default('compass'),
-  }),
   skills: z
     .array(
       z.object({
@@ -76,18 +72,21 @@ const profileSchema = z.object({
       (items) => new Set(items.map((item) => item.id)).size === items.length,
       'Skill IDs must be unique',
     ),
-  interests: z.array(z.object({ label: z.string(), icon: iconSchema.default('compass') })),
   researchInterests: z.array(z.string()),
 });
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a quoted YYYY-MM date');
+const journeyDateValue = z
+  .string()
+  .regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'Use a quoted YYYY or YYYY-MM date');
 const journeyEntrySchema = z
   .object({
     id,
     type: journeyTypeSchema,
     title: z.string(),
     organization: z.string(),
-    start: month,
-    end: month.optional(),
+    // Omit both for an undated credential; use only end for a completion year.
+    start: journeyDateValue.optional(),
+    end: journeyDateValue.optional(),
     description: z.string(),
     highlights: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
@@ -112,7 +111,7 @@ const journeyEntrySchema = z
     details: z.array(customDetailSchema).default([]),
     resume: resumeOverrideSchema,
   })
-  .refine((item) => !item.end || item.end >= item.start, 'End date must not precede start date');
+  .refine(validJourneyRange, 'End date must not precede start date');
 const journeySchema = z.object({
   page: z.object({ title: z.string(), eyebrow: z.string(), description: z.string() }),
   sections: z
@@ -156,7 +155,7 @@ export const profile = readData(profileText, profileSchema, 'src/data/profile.ya
 export const journeyConfig = readData(journeyText, journeySchema, 'src/data/journey.yaml');
 export const journey = journeyConfig.entries
   .filter((item) => profile.showSamples || !item.sample)
-  .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || b.start.localeCompare(a.start));
+  .sort(compareJourneyDates);
 export const skills = profile.skills.filter((item) => profile.showSamples || !item.sample);
 export const socials = profile.socials.filter((item) => item.url || profile.showSamples);
 export type JourneyEntry = z.infer<typeof journeyEntrySchema>;
@@ -199,12 +198,6 @@ export const formatDate = (date: Date) =>
     year: 'numeric',
     timeZone: 'UTC',
   }).format(date);
-export const formatMonth = (value: string) =>
-  new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(value + '-01T00:00:00Z'),
-  );
-export const journeyDate = (item: JourneyEntry) =>
-  `${formatMonth(item.start)}${['experience', 'education', 'volunteering', 'research'].includes(item.type) ? ` — ${item.end ? formatMonth(item.end) : 'Present'}` : ''}`;
 export const readingTime = (body = '') =>
   Math.max(1, Math.ceil(body.trim().split(/\s+/).length / 200));
 /** Lists, detail routes, feeds, and résumé sources share these publication rules. */

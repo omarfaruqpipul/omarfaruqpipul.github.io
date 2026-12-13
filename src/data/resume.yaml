@@ -3,9 +3,11 @@
 # Comments explain how to edit each group; no README is needed.
 
 # Optional professional headline. Empty uses profile.yaml → role.
-headline: ''
+headline: 'Technical Support Engineer · CSE Graduate'
 # Optional concise professional summary. Empty uses profile.yaml → description.
-summary: ''
+summary: 'CSE graduate supporting ThemeWagon dashboards through debugging, code
+  fixes, and customer guidance. Full-stack development experience with React,
+  Node.js, Express, and MongoDB.'
 # Initial print selections. The print dialog can override these in this browser.
 #  The name/headline remain visible. Sample/demo labels cannot be removed by print options.
 #  Aim for one A4 page; a second is allowed. More than two pages requires trimming.
@@ -18,14 +20,19 @@ print:
   descriptions: true
   details: true
   links: true
+# Placement: full spans the page above the columns; main is the 60% left column;
+# sidebar is the 40% right column. Entries retain their order within each column.
+# New sections default to main. Mobile stacks full, main, then sidebar.
 # This list controls résumé order and headings. Empty sections disappear.
 #  enabled controls website visibility; selected controls the default print checkbox.
 #  entryIds: [] includes all available entries; otherwise list the exact IDs to include, in your preferred order.
 #  Journey IDs come from journey.yaml, project/article IDs are Markdown filenames without .md,
 #  skill IDs come from profile.yaml. Research combines research and publication entries.
-#  Each source entry can override its résumé summary/highlights without changing the website text.
+#  Each source entry can override resume.summary, resume.highlights, and resume.details
+#  without changing website text. Use details: [] to omit long metadata in print.
 #  For a completely new section use source: custom, then add entries:
 #    - id: languages-spoken
+#      placement: sidebar
 #      label: Languages
 #      source: custom
 #      icon: globe
@@ -39,13 +46,23 @@ print:
 #          links: []
 sections:
   - id: summary
+    placement: full
     label: Summary
     source: summary
     icon: user
     enabled: true
     selected: true
     entryIds: []
+  - id: experience
+    placement: main
+    label: Experience
+    source: experience
+    icon: briefcase
+    enabled: true
+    selected: true
+    entryIds: []
   - id: education
+    placement: sidebar
     label: Education
     source: education
     icon: graduation
@@ -53,48 +70,47 @@ sections:
     selected: true
     entryIds: []
   - id: skills
+    placement: sidebar
     label: Skills
     source: skills
     icon: code
     enabled: true
     selected: true
     entryIds: []
-  - id: experience
-    label: Experience
-    source: experience
-    icon: briefcase
-    enabled: true
-    selected: true
-    entryIds: []
   - id: projects
+    placement: main
     label: Projects
     source: projects
     icon: project
     enabled: true
     selected: true
     entryIds: []
-  - id: research
-    label: Research & publications
-    source: research
-    icon: research
-    enabled: true
-    selected: true
-    entryIds: []
   - id: certifications
-    label: Certifications
+    placement: sidebar
+    label: Training & certifications
     source: certification
     icon: certificate
     enabled: true
     selected: true
     entryIds: []
   - id: awards
-    label: Awards
+    placement: main
+    label: Achievements
     source: award
     icon: award
     enabled: true
     selected: true
     entryIds: []
+  - id: research
+    placement: main
+    label: Research & publications
+    source: research
+    icon: research
+    enabled: true
+    selected: true
+    entryIds: []
   - id: volunteering
+    placement: main
     label: Volunteering
     source: volunteering
     icon: community
@@ -102,9 +118,24 @@ sections:
     selected: true
     entryIds: []
   - id: writing
+    placement: main
     label: Selected writing
     source: writing
     icon: pen
     enabled: true
-    selected: false
+    selected: true
     entryIds: []
+  - id: languages-spoken
+    placement: sidebar
+    label: Languages
+    source: custom
+    icon: globe
+    enabled: true
+    selected: true
+    entries:
+      - id: spoken-languages
+        title: Languages
+        summary: 'Bengali (native). English: B2 reading, speaking and writing; C1
+          listening (self-assessed).'
+        highlights: []
+        links: []

@@ -11,17 +11,9 @@ const items = await projects();
 const tags = [...new Set(items.flatMap((item) => item.data.tags))];
 ---
 
-<Base
-  title="Projects"
-  description="An evolving collection of projects, experiments, and ideas made tangible."
->
+<Base title="Projects" description="Software projects and implementation details.">
   <div class="shell section-bottom">
-    <PageIntro
-      icon="project"
-      eyebrow="From what if to what’s next"
-      title="Ideas, put into practice."
-      description="A collection of projects and experiments. Some solve a problem. Others start with a question. All teach me something."
-    />
+    <PageIntro title="Projects" />
     {items.length > 0 && <FilterBar tags={tags} kind="projects" />}
     <div class="project-grid all-projects">
       {items.map((project) => (
@@ -29,12 +21,8 @@ const tags = [...new Set(items.flatMap((item) => item.data.tags))];
       ))}
     </div>
     <div class="empty-state" id="filter-empty" hidden={items.length > 0}>
-      <h2>{items.length ? 'No projects found.' : 'A space for what comes next.'}</h2>
-      <p>
-        {items.length
-          ? 'Try a different search or choose another tag.'
-          : 'Projects will appear here as they’re ready to share.'}
-      </p>
+      <h2>{items.length ? 'No projects found.' : 'No projects published yet.'}</h2>
+      {items.length > 0 && <p>Try a different search or choose another tag.</p>}
     </div>
   </div>
 </Base>

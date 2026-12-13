@@ -180,7 +180,7 @@ Use site-root paths for internal Markdown links: `[About me](/about/)`. The buil
 - Add or remove skill groups in `profile.yaml`; each has `category`, `items`, and optional `sample`.
 - Add `researchInterests` strings to show the research-interest section on About.
 - Add journey entries of type `certification`, `award`, or `publication` to reveal their sections automatically.
-- Update `currentFocus.title`, `description`, and `topics` to keep the homepage and About page current.
+- Update `description` for the homepage and `bio` for About. The hero uses `name` and `role`; constellation density, motion, and glow settings live in `src/lib/hero-motion.ts`.
 - Keep education and employment history in the journey data instead of repeating it in layout components.
 
 ## GitHub Pages

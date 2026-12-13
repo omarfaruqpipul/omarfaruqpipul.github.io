@@ -4,20 +4,18 @@
 
 # Edit the Journey page introduction here.
 page:
-  eyebrow: Learning is rarely a straight line
-  title: The journey so far.
-  description: A growing collection of experiences, studies, and moments that
-    shape how I think and what I build.
+  eyebrow: ''
+  title: Journey
+  description: ''
 # Order in this list is the display order. Set enabled: false to hide a section.
 #  types selects entry categories; use layout: timeline or cards. Empty sections hide themselves.
 #  Available types: experience, education, volunteering, research, publication, certification, award.
 sections:
-  #undefined
   # Optional description explains the section; links: [] removes section actions.
   # Section and entry links accept label, url, icon, and optional primary: true.
   - id: timeline
-    label: Experience & education
-    eyebrow: An evolving timeline
+    label: Experience & Education
+    eyebrow: ''
     icon: briefcase
     types:
       - experience
@@ -25,195 +23,280 @@ sections:
       - volunteering
     layout: timeline
     enabled: true
-    description: Roles, studies, and community contributions that shape how I work.
+    description: ''
     links:
       - label: View résumé
         url: /resume/
         icon: file
   - id: research
     label: Research
-    eyebrow: Questions worth exploring
+    eyebrow: ''
     icon: research
     types:
       - research
     layout: cards
     enabled: true
-    description: Research questions, methods, collaborators, and the resources behind the
-      work.
+    description: ''
     links: []
   - id: publications
     label: Publications
-    eyebrow: Contributing to the conversation
+    eyebrow: ''
     icon: publication
     types:
       - publication
     layout: cards
     enabled: true
-    description: Papers and scholarly contributions, with authors, abstracts, and reading
-      links.
+    description: ''
     links: []
   - id: certifications
-    label: Certifications
-    eyebrow: Continuing to learn
+    label: Training & Certifications
+    eyebrow: ''
     icon: certificate
     types:
       - certification
     layout: cards
     enabled: true
-    description: Credentials, learning outcomes, and supporting documents.
+    description: ''
     links: []
   - id: awards
-    label: Awards & recognition
-    eyebrow: Milestones worth remembering
+    label: Achievements & Competitions
+    eyebrow: ''
     icon: award
     types:
       - award
     layout: cards
     enabled: true
-    description: Recognition and achievements, with context and supporting evidence.
+    description: ''
     links: []
-# Add a new entry by copying an existing one and changing its unique id.
-#  Required: id, type, title, organization, start (quoted YYYY-MM), description.
-#  Optional: end (omit for an ongoing role), icon, order (lower comes first), sample.
-#  Optional details: location, employmentType, coursework: [], thesis, grade, authors: [], venue, status.
-#  links accepts any number of { label, url, icon } items. For example:
-#    links:
-#      - label: Thesis PDF
-#        url: /documents/thesis.pdf
-#        icon: file
-#      - label: DOI
-#        url: https://doi.org/your-real-doi
-#        icon: publication
-#  Use http(s) URLs or /paths to files in public/. Never publish dummy URLs.
-#  résumé overrides: resume.enabled hides an entry from the résumé; selected sets its print default.
-#  Optional resume.summary and resume.highlights: [] replace only the résumé wording.
-#  Keep sample: true until an entry describes your own verified experience.
+# EDIT ENTRIES: keep IDs stable because print preferences refer to them.
+# Required: id, type, title, organization, description. Real entries default to sample: false.
+# Dates accept quoted YYYY or YYYY-MM. Omit both when the issue date is unknown.
+# A start without end means Present for experience/education/research/volunteering.
+# Use only end for a completion year without a known start (see SSC).
+# Certificate dates are omitted where not printed on the source; do not infer them from filenames.
+# order: a number overrides newest-first sorting; undated entries otherwise follow dated ones.
+# links: repeat { label, url, icon, primary } for buttons; public files use /documents/ paths.
+# details: repeat { label, value, url? } for extra website information.
+# resume.enabled controls availability; resume.selected controls its initial print selection.
+# resume.summary, resume.highlights, and resume.details replace only résumé wording.
+# Use resume.details: [] to keep expanded coursework and metadata off the résumé.
+# Sources: supplied CV, academic records, letters and training/competition certificates.
+# Academic records, recommendation letters, employee ID, CV and report remain private.
 entries:
-  #undefined
-  # Publication: authors accepts names or { name, url }; venue, status, abstract, citation are optional.
-  # Certification: credentialId and expires (YYYY-MM) are optional; start is the issue date.
-  # Any entry can add details: [{ label: Focus, value: Your text, url: /optional-local-file }].
-  # Use links for Read paper / DOI / Code / Dataset, View certificate / Verify credential,
-  # Thesis / Institution, Organization / Award details. Labels, icons, and order are yours.
-  # Only add URLs that exist. Remove demonstration links when replacing sample entries.
-  # Long abstracts, citations and custom details stay off the resume unless added via resume overrides.
-  - id: engineering-intern
+  - id: technext-support
     type: experience
-    title: Software Engineering Intern
-    organization: Example Studio
-    start: 2025-06
-    end: 2025-09
-    description: 'An example of how to document a role: describe your
-      responsibilities, the people you worked with, and what you learned.'
-    highlights:
-      - Describe a meaningful contribution and the problem it helped solve.
-      - Include a concrete outcome when you can verify it.
+    title: Technical Support Engineer
+    organization: ThemeWagon, Technext Limited
+    start: 2025-03
+    description: Supporting customers using ThemeWagon’s premium dashboards through
+      troubleshooting, code fixes, and customization guidance.
+    location: Bangladesh
     tags:
-      - Frontend
-      - Collaboration
-    sample: true
-    links: []
+      - Technical support
+      - Debugging
+      - Dashboard customization
+    highlights:
+      - Investigate reported issues, debug template code, and implement fixes.
+      - Explain solutions and guide customers in customizing dashboards for
+        their projects.
+      - Help maintain the ThemeWagon website through troubleshooting and updates.
     resume:
-      enabled: true
-      selected: true
+      summary: Support premium dashboard customers through troubleshooting and
+        customization guidance.
+      highlights:
+        - Debug template code, implement fixes, and help maintain the ThemeWagon
+          website.
+      details: []
   - id: cse-degree
     type: education
-    title: B.Sc. in Computer Science & Engineering
-    organization: Your University
-    start: 2021-01
-    end: 2025-05
-    description: A place for your degree, academic focus, capstone project, and the
-      experiences that shaped your interests.
-    highlights:
-      - Add relevant coursework or a thesis topic here.
-    tags:
-      - Computer science
-      - Engineering
-    sample: true
-    links: []
-    resume:
-      enabled: true
-      selected: true
-  - id: community
-    type: volunteering
-    title: Student Community Volunteer
-    organization: Example Computing Club
-    start: 2023-03
-    end: 2024-12
-    description: Share how you contributed to a community, supported other students,
-      or helped organize an event.
+    title: B.Sc. (Honours) in Computer Science and Engineering
+    organization: Leading University
+    start: 2020-02
+    end: 2024-06
+    description: Completed a 152-credit undergraduate degree spanning software
+      development, computer systems, mathematics, and practical computing.
+    location: Sylhet, Bangladesh
+    coursework:
+      - Object-oriented programming and Java
+      - Data structures and algorithms
+      - Software engineering
+      - Database management systems
+      - Web technologies
+      - Operating systems
+      - Computer networks
+      - Computer security and cryptography
+      - Artificial intelligence and machine learning
+      - Linear algebra and probability
     highlights: []
-    tags:
-      - Community
-      - Mentorship
-    sample: true
-    links: []
+    details:
+      - label: Undergraduate project
+        value: BD BUS — bus ticket booking application
+      - label: Credit hours
+        value: '152'
+      - label: Study period
+        value: 9 February 2020 – 7 June 2024
+    links:
+      - label: View BD BUS project
+        url: /projects/bd-bus/
+        icon: project
     resume:
-      enabled: true
+      summary: 152-credit undergraduate degree.
+      highlights: []
+      details: []
+  - id: hsc-science
+    type: education
+    title: Higher Secondary School Certificate — Science
+    organization: Brindaban Govt. College
+    start: 2016-06
+    end: 2019-07
+    description: Higher secondary studies in the Science group under the Board of
+      Intermediate and Secondary Education, Sylhet.
+    location: Habiganj, Bangladesh
+    coursework:
+      - Physics
+      - Chemistry
+      - Biology
+      - Higher Mathematics
+      - ICT
+      - Bengali
+      - English
+    resume:
       selected: true
-  - id: web-certificate
+      summary: Science
+      details: []
+      highlights: []
+    highlights: []
+  - id: ssc-science
+    type: education
+    title: Secondary School Certificate — Science
+    organization: Govt. High School, Habiganj
+    end: '2016'
+    description: Completed secondary education in the Science group under the Board
+      of Intermediate and Secondary Education, Sylhet.
+    location: Habiganj, Bangladesh
+    resume:
+      selected: true
+      summary: Science
+      details: []
+      highlights: []
+    highlights: []
+  - id: programming-hero-web
     type: certification
-    title: Web Development Foundations
-    organization: Example Learning Platform
-    start: 2024-08
-    description: Add the credential name, issuing organization, and a verification
-      link when available.
-    highlights: []
-    tags: []
-    sample: true
+    title: Complete Web Development
+    organization: Programming Hero
+    description: Completed the Complete Web Development course as part of Batch 5.
+    credentialId: WEB5-0329
+    tags:
+      - Web development
+    details:
+      - label: Batch
+        value: '5'
+      - label: Certificate name
+        value: Md Omar Faruq Pipul
     links:
       - label: View certificate
-        url: /documents/sample-certificate.svg
+        url: /documents/certificates/programming-hero-web-development.pdf
         icon: certificate
         primary: true
     resume:
-      enabled: true
-      selected: true
-    credentialId: DEMO-ONLY
-    status: Illustrative credential
+      summary: Batch 5 · Credential WEB5-0329
+      details: []
+      highlights: []
+  - id: bdren-cybersafe
+    type: certification
+    title: CyberSAFE — Securing Assets For the End user
+    organization: BdREN & Daffodil International University
+    description: Participated in a four-day CyberSAFE course under Developing
+      Advanced Security Professionals in Bangladesh (DASPiB).
+    tags:
+      - Cybersecurity
     details:
-      - label: Learning topics
-        value: Semantic HTML, accessible interfaces, and responsive layouts (example
-          only)
-  - id: project-award
-    type: award
-    title: Student Project Recognition
-    organization: Example University Showcase
-    start: 2024-05
-    description: A space for verified awards, scholarships, and competition results.
-    highlights: []
-    tags:
-      - Collaboration
-    sample: true
-    links: []
-    resume:
-      enabled: true
-      selected: true
-  - id: research-note
-    type: publication
-    title: An example research contribution
-    organization: Example Research Venue
-    start: 2025-04
-    description: Add your paper title, coauthors, venue, and DOI or publication link here.
-    highlights: []
-    tags:
-      - Research
-    sample: true
+      - label: Duration
+        value: 4 days
+      - label: Program
+        value: Developing Advanced Security Professionals in Bangladesh (DASPiB)
+      - label: Certificate name
+        value: Md Omar Faruq Pipul
     links:
-      - label: Read paper
-        url: /documents/sample-publication.html
-        icon: publication
+      - label: View certificate
+        url: /documents/certificates/bdren-cybersafe.pdf
+        icon: certificate
         primary: true
     resume:
-      enabled: true
-      selected: true
-    authors:
-      - Example Author
-      - name: Example Coauthor
-    venue: Demonstration proceedings
-    status: Illustrative example — not a published paper
-    abstract: This example shows where a concise account of a research question, method,
-      and findings belongs. Replace it with your own abstract and verified
-      publication information. No research result is claimed here.
-    citation: Example Author and Example Coauthor. An example research contribution.
-      Demonstration only; not a scholarly citation.
+      summary: Four-day CyberSAFE training under DASPiB.
+      details: []
+      highlights: []
+  - id: facebook-hacker-cup-2021
+    type: award
+    title: Facebook Hacker Cup 2021 — Round 1
+    organization: Facebook
+    start: '2021'
+    description: Advanced to Round 1 of the 2021 Facebook Hacker Cup, competing as utsho_.
+    tags:
+      - Competitive programming
+    details:
+      - label: Round 1 rank
+        value: 9,028th
+      - label: Certificate name
+        value: Md Omar Faruq Pipul (utsho_)
+    links:
+      - label: View Round 1 certificate
+        url: /documents/certificates/facebook-hacker-cup-2021-round-1.pdf
+        icon: certificate
+        primary: true
+      - label: View qualification certificate
+        url: /documents/certificates/facebook-hacker-cup-2021-qualification.pdf
+        icon: certificate
+        primary: true
+    resume:
+      summary: Advanced to Round 1 · Rank 9,028.
+      details: []
+      highlights: []
+  - id: google-kick-start-2021
+    type: award
+    title: Google Kick Start 2021 — Round F
+    organization: Google
+    start: '2021'
+    description: Participated in Round F of Google Kick Start 2021 as utsho_,
+      placing 6,304th.
+    tags:
+      - Competitive programming
+    details:
+      - label: Round F rank
+        value: 6,304th
+      - label: Certificate name
+        value: Md Omar Faruq Pipul
+    links:
+      - label: View certificate
+        url: /documents/certificates/google-kick-start-2021.pdf
+        icon: certificate
+        primary: true
+    resume:
+      summary: Round F · Rank 6,304.
+      details: []
+      highlights: []
+  - id: byte-capsule-batch-topper
+    type: award
+    title: Batch Topper — Cybersecurity Training
+    organization: Byte Capsule
+    description: Recognized as the batch topper in Batch 04 of a six-month
+      self-learning cybersecurity training program.
+    tags:
+      - Cybersecurity
+      - Training recognition
+    details:
+      - label: Batch
+        value: '04'
+      - label: Duration
+        value: 6 months
+      - label: Certificate name
+        value: Md Omar Faruq Pipul
+    links:
+      - label: View certificate
+        url: /documents/certificates/byte-capsule-batch-topper.pdf
+        icon: certificate
+        primary: true
+    resume:
+      summary: Batch 04 topper · Six-month cybersecurity training.
+      details: []
+      highlights: []

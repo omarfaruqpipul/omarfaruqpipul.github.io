@@ -19,6 +19,25 @@ async function walk(directory) {
   return result;
 }
 for (const file of await walk(root)) {
+  // Audit emitted text, including metadata and client assets. Grades must be
+  // removed from public data, never merely hidden with CSS or collapsed details.
+  if (/\.(?:html|css|m?js|json|xml|svg|txt)$/.test(file)) {
+    const output = await readFile(file, 'utf8');
+    if (
+      /\b(?:CGPA|GPA|First Class)\b|A\+\s*(?:\(4\.00\)|in Java)|3\.40\/4\.00|4\.67\/5\.00|4\.56\/5\.00/i.test(
+        output,
+      )
+    )
+      failures.push(`${path.relative(root, file)}: academic grades found in public output`);
+    if (
+      /A personal corner of the internet|A curious mind[.,]|shared curiosity|Made with intention/i.test(
+        output,
+      )
+    )
+      failures.push(
+        `${path.relative(root, file)}: retired portfolio slogan found in public output`,
+      );
+  }
   if (!/\.(html|css)$/.test(file)) continue;
   const text = await readFile(file, 'utf8');
   const matches = file.endsWith('.html')

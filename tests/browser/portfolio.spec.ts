@@ -16,8 +16,7 @@ test('pages, theme, and responsive layout', async ({ page }) => {
     '/blog/',
     '/contact/',
     '/resume/',
-    '/projects/fieldnotes/',
-    '/blog/learning-by-building/',
+    '/projects/bd-bus/',
   ]) {
     const response = await page.goto(path(route));
     expect(response?.status()).toBe(200);
@@ -35,27 +34,28 @@ test('pages, theme, and responsive layout', async ({ page }) => {
 
 test('search and tag filters compose and recover from no results', async ({ page }) => {
   await page.goto(path('/projects/'));
-  await page.getByRole('searchbox').fill('orbit');
+  await page.getByRole('searchbox').fill('BD BUS');
   await expect(page.locator('.project-card:visible')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Python', exact: true }).click();
+  await page.getByRole('button', { name: 'React', exact: true }).click();
+  await expect(page.locator('.project-card:visible')).toHaveCount(1);
+  await page.getByRole('searchbox').fill('no matching project');
   await expect(page.getByRole('heading', { name: 'No projects found.' })).toBeVisible();
   await page.getByRole('searchbox').fill('');
   await expect(page.locator('.project-card:visible')).toHaveCount(1);
   await page.getByRole('button', { name: 'All projects', exact: true }).click();
-  await expect(page.locator('.project-card:visible')).toHaveCount(3);
+  await expect(page.locator('.project-card:visible')).toHaveCount(1);
   await page.goto(path('/blog/'));
-  await page.getByRole('searchbox').fill('learning');
-  await expect(page.locator('.post-row:visible')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Personal', exact: true }).click();
-  await expect(page.locator('.post-row:visible')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'No articles published yet.' })).toBeVisible();
+  await expect(page.locator('.post-row')).toHaveCount(0);
 });
 
-test('navigation, article anchors, and reduced motion', async ({ page, isMobile }) => {
+test('navigation and reduced motion', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(path('/'));
-  expect(
-    await page.locator('.orbital-lines').evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe('none');
+  await expect(page.locator('[data-hero-constellation]')).toHaveAttribute(
+    'data-motion-state',
+    'reduced',
+  );
   if (isMobile) {
     const button = page.getByRole('button', { name: 'Open navigation' });
     await button.click();
@@ -73,21 +73,17 @@ test('navigation, article anchors, and reduced motion', async ({ page, isMobile 
       .getByRole('link', { name: 'Blog', exact: true })
       .click();
   }
-  await page.getByRole('link', { name: 'Learning by building small things' }).click();
-  await page
-    .getByRole('navigation', { name: 'Table of contents' })
-    .getByRole('link', { name: 'Give the experiment one question' })
-    .click();
-  await expect(page).toHaveURL(/#give-the-experiment-one-question$/);
+  await expect(page).toHaveURL(/\/blog\/$/);
+  await expect(page.getByRole('heading', { name: 'No articles published yet.' })).toBeVisible();
 });
 
 test('content remains available without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto((process.env.TEST_URL || 'http://127.0.0.1:4321') + path('/projects/'));
-  await expect(page.locator('.project-card:visible')).toHaveCount(3);
-  await page.getByRole('link', { name: 'Fieldnotes', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'A little space to think' })).toBeVisible();
+  await expect(page.locator('.project-card:visible')).toHaveCount(1);
+  await page.getByRole('link', { name: 'BD BUS', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Project overview' })).toBeVisible();
   await context.close();
 });
 

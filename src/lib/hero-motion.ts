@@ -1,25 +1,22 @@
-/** EDIT HERE: all hero motion and decorative labels live in this one object.
- * Durations are milliseconds; ring periods are seconds. Particle count is total,
- * shared across the rings. Colors follow the theme in styles/hero-orbit.css.
- * Keep the tilt small so the artwork stays inside its reserved space.
+/** EDIT HERE: decorative constellation settings. Periods/durations are seconds;
+ * driftAmplitude is in SVG units; pointerStrength is radians. Colors live in
+ * hero-constellation.css. Keep node counts modest for smooth mobile rendering.
  */
 export const heroMotion = {
   enabled: true,
-  maxTilt: 5,
-  layerShift: 8,
-  pointerSmoothing: 9,
-  particleCount: 6,
-  entranceDuration: 900,
-  entranceStagger: 90,
-  rings: [
-    { angle: -32, radiusX: 186, radiusY: 72, period: 24, direction: 1 },
-    { angle: 32, radiusX: 194, radiusY: 78, period: 30, direction: -1 },
-    { angle: 90, radiusX: 180, radiusY: 68, period: 36, direction: 1 },
-  ],
-  labels: {
-    top: 'AN EVER-EVOLVING EXPLORATION',
-    bottom: 'IDEAS ↔ EXPERIMENTS ↔ PROGRESS',
-    build: 'Build with purpose',
-    learn: 'Stay curious',
-  },
+  seed: 27,
+  desktopNodes: 48,
+  mobileNodes: 28,
+  desktopPulses: 8,
+  mobilePulses: 5,
+  rotationPeriod: 42,
+  pulseDuration: 3.6,
+  driftAmplitude: 9,
+  pointerStrength: 0.22,
+  pointerSmoothing: 7,
+  glowIntensity: 0.65,
+  // Shared page entrances also use these millisecond values; keep them separate
+  // from the continuous artwork so other page animations remain unchanged.
+  entranceDuration: 550,
+  entranceStagger: 80,
 };

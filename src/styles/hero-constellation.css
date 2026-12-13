@@ -1,0 +1,107 @@
+/* Open, borderless artwork. Gradients blend the network into the existing page;
+ * SVG geometry and the frame loop provide all movement, including glow changes.
+ */
+.hero-constellation {
+  --neural-line: #638dcb;
+  --neural-node: #245bd7;
+  --neural-cyan: #087f9c;
+  --neural-white: #f1fbff;
+  --aura-opacity: 0.2;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  align-self: center;
+}
+[data-theme='dark'] .hero-constellation {
+  --neural-line: #6198e8;
+  --neural-node: #9abaff;
+  --neural-cyan: #65e6f5;
+  --neural-white: #fff;
+  --aura-opacity: 0.28;
+}
+.constellation-art {
+  width: 100%;
+  aspect-ratio: 640 / 460;
+}
+.constellation-drawing {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.constellation-mobile {
+  display: none;
+}
+.aura-center {
+  stop-color: var(--neural-cyan);
+  stop-opacity: var(--aura-opacity);
+}
+.aura-middle {
+  stop-color: var(--neural-node);
+  stop-opacity: 0.06;
+}
+.node-glow-center {
+  stop-color: var(--neural-cyan);
+  stop-opacity: 0.7;
+}
+.constellation-connections line {
+  stroke: var(--neural-line);
+  stroke-width: 0.85;
+}
+.constellation-node {
+  fill: var(--neural-node);
+}
+.constellation-hub {
+  fill: var(--neural-cyan);
+}
+.constellation-node-center {
+  fill: var(--neural-white);
+}
+.constellation-trail {
+  stroke: var(--neural-cyan);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.constellation-pulse-glow {
+  fill: var(--neural-cyan);
+  opacity: calc(var(--glow-strength) * 0.18);
+}
+.constellation-pulse-core {
+  fill: var(--neural-cyan);
+}
+/* A quiet but accessible control remains separate from the decorative SVG. */
+.hero-motion-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--bg);
+}
+.hero-motion-toggle:hover {
+  background: var(--accent-soft);
+}
+@media (max-width: 600px) {
+  .hero-constellation {
+    max-width: 460px;
+    justify-self: center;
+  }
+  .constellation-desktop {
+    display: none;
+  }
+  .constellation-mobile {
+    display: block;
+  }
+  .hero-motion-toggle {
+    right: 6px;
+    bottom: 0;
+  }
+}
+@media print {
+  .hero-motion-toggle {
+    display: none;
+  }
+}

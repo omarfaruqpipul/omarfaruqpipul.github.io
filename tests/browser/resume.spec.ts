@@ -49,22 +49,34 @@ async function pdfContent(page: Page) {
   return { pages, text: text.replace(/\s+/g, ' '), urls };
 }
 
-test('default preview produces two actual A4 pages with selected content and links', async ({
+test('all default entries fit one actual A4 page with verified content and links', async ({
   page,
 }) => {
   await openBuilder(page);
-  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '2');
+  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '1');
+  const previewPages = Number(
+    await page.locator('#resume-print-output').getAttribute('data-pages'),
+  );
+  await expect(page.locator('[data-selection="entry:education:hsc-science"]')).toBeChecked();
+  await expect(page.locator('[data-selection="entry:education:ssc-science"]')).toBeChecked();
   await expect(page.locator('#print-selected')).toBeEnabled();
   const name = await page.locator('[data-resume-source] .cv-name').textContent();
   const email = await page
     .locator('[data-resume-source] [data-choice="contact:email"]')
     .getAttribute('href');
   const pdf = await pdfContent(page);
-  expect(pdf.pages).toBe(2);
+  expect(pdf.pages).toBe(previewPages);
   expect(pdf.text).toContain(name!);
-  expect(pdf.text).toContain('Software Engineering Intern');
-  expect(pdf.text).toContain('Fieldnotes');
-  expect(pdf.text).toContain('Student Community Volunteer');
+  expect(pdf.text).toContain('Technical Support Engineer');
+  expect(pdf.text).toContain('BD BUS');
+  expect(pdf.text).toContain('Leading University');
+  expect(pdf.text).not.toMatch(
+    /\b(?:GPA|CGPA|First Class)\b|A\+|3\.40\/4\.00|4\.67\/5\.00|4\.56\/5\.00/i,
+  );
+  expect(pdf.text).toContain('Batch Topper');
+  expect(pdf.text).toContain('Brindaban');
+  expect(pdf.text).toContain('Govt. High School');
+  expect(pdf.text).not.toContain('Example');
   expect(pdf.text).not.toContain('Choose what to include');
   expect(pdf.text).not.toContain('Demo photo');
   expect(pdf.urls).toContain(email);
@@ -74,30 +86,21 @@ test('section, entry, and individual detail selections produce a faithful one-pa
   page,
 }) => {
   await openBuilder(page);
-  for (const section of [
-    'experience',
-    'projects',
-    'research',
-    'certifications',
-    'awards',
-    'volunteering',
-  ])
+  for (const section of ['experience', 'projects', 'certifications', 'awards'])
     await page.locator(`[data-selection="section:${section}"]`).uncheck();
   await page.locator('[data-selection="entry:skills:web"]').uncheck();
   const details = page.locator('[data-control-entry="education:cse-degree"] details');
   await details.locator('summary').click();
   await details.locator('[data-selection^="description:"]').uncheck();
-  await details.locator('[data-selection^="highlight:"]').uncheck();
   await page.locator('[data-selection="contact:location"]').uncheck();
   await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '1');
   const pdf = await pdfContent(page);
   expect(pdf.pages).toBe(1);
   expect(pdf.text).toContain('Computer Science');
-  expect(pdf.text).toContain('Your University');
-  expect(pdf.text).not.toContain('Software Engineering Intern');
-  expect(pdf.text).not.toContain('Web & interfaces');
-  expect(pdf.text).not.toContain('Add relevant coursework');
-  expect(pdf.text).not.toContain('A place for your degree');
+  expect(pdf.text).toContain('Leading University');
+  expect(pdf.text).not.toContain('ThemeWagon, Technext Limited');
+  expect(pdf.text).not.toContain('Frontend');
+  expect(pdf.text).not.toContain('152-credit undergraduate degree.');
   expect(pdf.text).not.toContain('Sylhet');
 });
 
@@ -106,7 +109,7 @@ test('over-limit selections preserve content and require trimming; oversized par
 }) => {
   await openBuilder(page);
   await page.evaluate(() => {
-    const entry = document.querySelector('[data-resume-source] [data-entry="engineering-intern"]')!;
+    const entry = document.querySelector('[data-resume-source] [data-entry="technext-support"]')!;
     for (let i = 0; i < 24; i++) {
       const copy = entry.cloneNode(true) as HTMLElement;
       copy.querySelector('h3')!.textContent = `Overflow fixture ${i}`;
@@ -142,7 +145,9 @@ test('preferences persist, reset works, and Escape restores focus', async ({ pag
   await expect(page.locator('#print-status')).toHaveText('Choose at least one section to print.');
   await expect(page.locator('#print-selected')).toBeDisabled();
   await page.getByRole('button', { name: 'Select all', exact: true }).click();
-  await expect(page.locator('[data-selection="section:writing"]')).toBeChecked();
+  await expect(page.locator('[data-selection="section:languages-spoken"]')).toBeChecked();
+  await expect(page.locator('[data-selection="entry:education:hsc-science"]')).toBeChecked();
+  await expect(page.locator('[data-selection="entry:education:ssc-science"]')).toBeChecked();
 });
 
 test('dialog survives unavailable storage and a canceled native print', async ({ page }) => {
@@ -165,4 +170,103 @@ test('dialog survives unavailable storage and a canceled native print', async ({
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('body')).not.toHaveClass(/resume-printing/);
   await expect(page.locator('[data-selection="section:education"]')).toBeChecked();
+});
+
+/** Compare every selected text block and URL with the actual PDF, not only a
+ * few headings. Column bounds also catch overlaps that page counts cannot.
+ */
+test('Select all including portrait retains every detail and link on one page', async ({
+  page,
+}) => {
+  await openBuilder(page);
+  await page.getByRole('button', { name: 'Select all', exact: true }).click();
+  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '1');
+  await expect(page.locator('#resume-print-output .cv-portrait')).toBeAttached();
+  const expected = await page.locator('#resume-print-output').evaluate((root) => ({
+    text: [
+      ...root.querySelectorAll(
+        '.cv-name, .cv-headline, .cv-contact > *, h3, .cv-date, .cv-subtitle, .cv-summary, .cv-detail, .cv-bullet, .cv-resource',
+      ),
+    ].map((el) => el.textContent!.replace(/\s+/g, '')),
+    urls: [...root.querySelectorAll('a')].map((el) => el.href),
+  }));
+  expect(
+    await page.locator('#resume-print-output .cv-column').evaluateAll((columns) =>
+      columns.every((column) => {
+        const bounds = column.getBoundingClientRect();
+        return [...column.querySelectorAll('.cv-entry, .cv-section-title')].every((el) => {
+          const box = el.getBoundingClientRect();
+          return (
+            box.left >= bounds.left - 1 &&
+            box.right <= bounds.right + 1 &&
+            box.bottom <= bounds.bottom + 1
+          );
+        });
+      }),
+    ),
+  ).toBe(true);
+  const pdf = await pdfContent(page);
+  expect(pdf.pages).toBe(1);
+  for (const text of expected.text) expect(pdf.text.replace(/\s+/g, '')).toContain(text);
+  for (const url of expected.urls) expect(pdf.urls).toContain(url);
+});
+
+test('future additions continue both columns onto a readable second page', async ({ page }) => {
+  await openBuilder(page);
+  await page.evaluate(() => {
+    for (const id of ['technext-support', 'cse-degree']) {
+      const original = document.querySelector(`[data-resume-source] [data-entry="${id}"]`)!;
+      for (let i = 0; i < 3; i++) {
+        const copy = original.cloneNode(true) as HTMLElement;
+        copy.querySelector('h3')!.textContent = `Future ${id} ${i}`;
+        original.parentElement!.append(copy);
+      }
+    }
+  });
+  await page.getByRole('button', { name: 'Reset defaults' }).click();
+  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '2');
+  await expect(page.locator('#print-selected')).toBeEnabled();
+  const pdf = await pdfContent(page);
+  expect(pdf.pages).toBe(2);
+  for (const id of ['technext-support', 'cse-degree']) {
+    for (let i = 0; i < 3; i++) expect(pdf.text).toContain(`Future ${id} ${i}`);
+  }
+  expect(pdf.text).toContain('English');
+});
+
+test('no-JavaScript print includes the complete résumé on one A4 page', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`${process.env.TEST_URL || 'http://127.0.0.1:4321'}${base}/resume/`);
+  await page.evaluate(() => document.fonts.ready);
+  const pdf = await pdfContent(page);
+  expect(pdf.pages).toBe(1);
+  for (const text of [
+    'BD BUS',
+    'Brindaban',
+    'Govt. High School',
+    'CyberSAFE',
+    'English',
+    'Batch Topper',
+  ])
+    expect(pdf.text).toContain(text);
+  await context.close();
+});
+
+test('screen columns stack on mobile and remain legible in both themes', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto(`${base}/resume/`);
+  const columns = page.locator('[data-resume-source] .cv-columns');
+  await expect(columns).toHaveCSS('display', isMobile ? 'block' : 'grid');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await expect(
+      page.locator('[data-resume-source] [data-entry="spoken-languages"]'),
+    ).toBeVisible();
+  }
 });

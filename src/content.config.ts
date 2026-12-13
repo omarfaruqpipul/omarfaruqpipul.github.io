@@ -35,7 +35,8 @@ const projects = defineCollection({
       order: z.number().default(99),
       year: z.string(),
       category: z.string(),
-      visual: z.enum(['notes', 'orbit', 'signal']).default('notes'),
+      // Use none until a real cover image is available; example artwork is opt-in.
+      visual: z.enum(['none', 'notes', 'orbit', 'signal']).default('none'),
       cover: image().optional(),
       coverAlt: z.string().optional(),
       role: z.string(),

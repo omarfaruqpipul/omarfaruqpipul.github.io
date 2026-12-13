@@ -18,9 +18,9 @@ const sections = await resumeSections();
     <div class="resume-toolbar">
       <div>
         <div class="eyebrow">
-          <Icon name="file" size={18} />A concise view of the journey
+          <Icon name="file" size={18} />
+          Résumé
         </div>
-        <p>Experience, education, and the work in between.</p>
       </div>
       <div class="resume-toolbar-actions">
         <button class="button button-primary js-only" id="open-print-dialog" aria-haspopup="dialog">
@@ -37,10 +37,7 @@ const sections = await resumeSections();
     </div>
     <div class="resume-editor-note js-only">
       <Icon name="settings" size={18} />
-      <p>
-        Tailor your printout: choose sections, entries, and details. Preview one or two pages before
-        saving.
-      </p>
+      <p>Select sections and details before printing.</p>
     </div>
     <ResumeDocument sections={sections} />
     <noscript>

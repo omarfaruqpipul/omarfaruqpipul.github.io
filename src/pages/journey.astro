@@ -35,14 +35,13 @@ const sections = journeyConfig.sections
       <section id={section.id} class="journey-group" aria-labelledby={`heading-${section.id}`}>
         <div class="section-heading">
           <div>
-            <div class="eyebrow">
-              <Icon name={section.icon} size={19} />
-              {section.eyebrow}
-            </div>
-            <h2 id={`heading-${section.id}`}>
-              {section.label}
-              <span class="accent">.</span>
-            </h2>
+            {section.eyebrow && (
+              <div class="eyebrow">
+                <Icon name={section.icon} size={19} />
+                {section.eyebrow}
+              </div>
+            )}
+            <h2 id={`heading-${section.id}`}>{section.label}</h2>
           </div>
           <ResourceLinks links={section.links} />
         </div>
@@ -54,7 +53,7 @@ const sections = journeyConfig.sections
               data-reveal
               data-journey-entry={item.id}
             >
-              <div class="timeline-date mono">{journeyDate(item)}</div>
+              {journeyDate(item) && <div class="timeline-date mono">{journeyDate(item)}</div>}
               <div
                 class:list={[
                   section.layout === 'timeline' && 'timeline-card',
@@ -87,8 +86,7 @@ const sections = journeyConfig.sections
     ))}
     {!sections.length && (
       <div class="empty-state">
-        <h2>A story still unfolding.</h2>
-        <p>Education and career milestones will appear here.</p>
+        <h2>No entries published yet.</h2>
       </div>
     )}
   </div>

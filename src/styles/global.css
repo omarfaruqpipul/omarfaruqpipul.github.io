@@ -8,7 +8,7 @@
 
 @theme {
   --font-sans: 'Manrope Variable', sans-serif;
-  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-serif: var(--font-sans); /* Legacy example artwork inherits the interface font. */
   --font-mono: 'IBM Plex Mono', monospace;
 }
 
@@ -115,8 +115,8 @@ h3 {
   letter-spacing: -0.025em;
 }
 em {
-  font-family: var(--font-serif);
-  font-weight: 450;
+  font-family: inherit;
+  font-weight: inherit;
 }
 img,
 svg {
@@ -356,7 +356,7 @@ button {
   font-weight: 400;
   color: var(--accent);
 }
-/* Homepage introduction and decorative orbital artwork. */
+/* Homepage identity and responsive web-system artwork. */
 .hero {
   min-height: 653px;
   display: grid;
@@ -1795,19 +1795,6 @@ button {
 .not-found .text-link {
   margin-left: 25px;
 }
-[data-reveal].is-visible {
-  animation: enter 0.6s ease-out both;
-}
-@keyframes enter {
-  from {
-    transform: translateY(15px);
-    opacity: 0.3;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
 @view-transition {
   navigation: auto;
 }
@@ -2982,5 +2969,268 @@ button {
   .entry-metadata > div {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+
+/* PROFESSIONAL LAYOUT
+ * Compact, factual sections share these sizes. Example-project artwork above
+ * remains available only when explicitly selected in Markdown frontmatter.
+ * These overrides sit after legacy responsive rules to keep one editing location.
+ */
+/* Short pages keep their footer at the viewport bottom. Screen-only flex avoids
+ * changing the measured A4 print document or browser page fragmentation. */
+@media screen {
+  body {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  body > main {
+    flex: 1;
+  }
+  body > .site-header,
+  body > .site-footer {
+    flex-shrink: 0;
+  }
+}
+h1 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+h2 {
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+.header-inner {
+  height: 80px;
+}
+.hero {
+  min-height: 500px;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 48px;
+  padding-block: 64px;
+}
+.hero-copy {
+  min-width: 0;
+}
+.hero-title {
+  font-size: clamp(2.5rem, 4vw, 3.65rem);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.hero-role {
+  margin: 20px 0 0;
+  font: 600 1rem/1.6 var(--font-sans);
+  color: var(--accent);
+}
+.hero-description {
+  margin-top: 18px;
+  max-width: 52ch;
+  line-height: 1.8;
+}
+.hero-actions {
+  gap: 12px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+.section-block {
+  padding-block: 56px;
+}
+.section-bottom {
+  margin-bottom: 64px;
+}
+.section-heading {
+  margin-bottom: 24px;
+}
+.page-intro {
+  padding-block: 48px 36px;
+}
+.page-intro h1,
+.detail-heading h1 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+}
+.page-intro > p {
+  margin-top: 16px;
+}
+.project-grid:has(> .project-card:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.project-card-text {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.project-card-text .project-card-meta {
+  margin-top: 0;
+}
+.project-card-text > p {
+  max-width: 80ch;
+}
+.project-card-text .entry-metadata {
+  max-width: 640px;
+}
+.project-card-text,
+.skill-group,
+.social-profile,
+.resource-action {
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.project-card-text:hover,
+.skill-group:hover {
+  border-color: var(--art-line);
+  box-shadow: 0 8px 24px rgb(20 40 80 / 0.04);
+}
+.journey-preview {
+  gap: 48px;
+}
+.journey-preview-intro h2 {
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+}
+.journey-preview-intro > .text-link {
+  margin-top: 22px;
+}
+.contact-cta-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 40px;
+  text-align: left;
+}
+.contact-cta-compact h2 {
+  font-size: 1.6rem;
+}
+.about-grid {
+  grid-template-columns: minmax(220px, 0.65fr) minmax(0, 1.35fr);
+  gap: 56px;
+  align-items: start;
+}
+.profile-panel {
+  max-width: 330px;
+}
+.about-copy > p:first-child {
+  margin-top: 0;
+}
+.skills-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.contact-layout {
+  gap: 40px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.contact-main {
+  padding: 32px;
+}
+.contact-main h2 {
+  font-size: 1.4rem;
+}
+.contact-aside {
+  padding-top: 0;
+}
+.contact-aside > div:first-child {
+  padding-top: 0;
+}
+.contact-aside h2 {
+  font-size: 1.1rem;
+}
+.email-block {
+  margin-top: 20px;
+}
+.email-link {
+  overflow-wrap: anywhere;
+}
+.footer-main {
+  padding-block: 28px;
+  gap: 24px;
+}
+.footer-brand {
+  font-size: 1rem;
+}
+.footer-bottom {
+  padding-block: 18px;
+}
+.article-end {
+  justify-content: flex-end;
+}
+.text-link svg,
+.button svg {
+  transition: transform 0.2s ease;
+}
+.text-link:hover svg,
+.button:hover svg {
+  transform: translateX(2px);
+}
+@media (max-width: 1000px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hero-copy {
+    max-width: 680px;
+  }
+  .hero-constellation {
+    width: 100%;
+    max-width: 700px;
+  }
+}
+@media (max-width: 700px) {
+  .header-inner {
+    height: 74px;
+  }
+  .hero {
+    padding-block: 40px;
+  }
+  .hero-title {
+    font-size: clamp(2.5rem, 10vw, 3.25rem);
+  }
+  .hero-role {
+    font-size: 0.95rem;
+  }
+  .hero-actions .button {
+    font-size: 0.84rem;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .section-block {
+    padding-block: 40px;
+  }
+  .section-bottom {
+    margin-bottom: 44px;
+  }
+  .page-intro {
+    padding-block: 36px 28px;
+  }
+  .project-card-text {
+    padding: 22px;
+  }
+  .about-grid,
+  .contact-layout,
+  .skills-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .contact-main {
+    padding: 24px;
+  }
+  .contact-cta-compact {
+    padding-block: 32px;
+    flex-wrap: wrap;
+  }
+  .journey-preview {
+    gap: 28px;
+  }
+  .footer-main {
+    flex-wrap: wrap;
+  }
+  .footer-links {
+    max-width: none;
+    justify-content: start;
   }
 }

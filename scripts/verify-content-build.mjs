@@ -40,13 +40,31 @@ try {
   const profile = parse(await readFile(path.join(fixture, 'src/data/profile.yaml'), 'utf8'));
   profile.showSamples = false;
   await writeFile(path.join(fixture, 'src/data/profile.yaml'), stringify(profile));
+  // Empty-state fixtures must remain empty when real content is added to the site.
+  // Change only this temporary copy, preserving all production data and posts.
+  await rm(path.join(fixture, 'src/content/projects'), { recursive: true });
+  await rm(path.join(fixture, 'src/content/blog'), { recursive: true });
+  await cp(
+    path.join(root, 'src/content/projects/fieldnotes.md'),
+    path.join(fixture, 'src/content/projects/fieldnotes.md'),
+    { recursive: true },
+  );
+  await cp(
+    path.join(root, 'src/content/blog/learning-by-building.md'),
+    path.join(fixture, 'src/content/blog/learning-by-building.md'),
+    { recursive: true },
+  );
+  const emptyJourney = parse(await readFile(path.join(fixture, 'src/data/journey.yaml'), 'utf8'));
+  emptyJourney.entries = [];
+  await writeFile(path.join(fixture, 'src/data/journey.yaml'), stringify(emptyJourney));
   build();
-  assert.match(await read('projects/index.html'), /A space for what comes next/);
-  assert.match(await read('blog/index.html'), /The next thought starts here/);
+  assert.match(await read('projects/index.html'), /No projects published yet/);
+  assert.match(await read('blog/index.html'), /No articles published yet/);
   assert.doesNotMatch(
     await read('journey/index.html'),
     /Example Studio|Certifications|Awards &amp; recognition/,
   );
+  assert.doesNotMatch(await read('index.html'), /id="writing-heading"/);
   await absent('projects/fieldnotes/index.html');
   await absent('blog/learning-by-building/index.html');
 
@@ -169,6 +187,7 @@ Fixture body.
 `,
   );
   build();
+  assert.match(await read('index.html'), /id="writing-heading"/);
   for (const page of ['index.html', 'journey/index.html', 'resume/index.html'])
     assert.match(await read(page), /Fixture Engineer/);
   assert.match(await read('contact/index.html'), /mailto:fixture@example.com/);

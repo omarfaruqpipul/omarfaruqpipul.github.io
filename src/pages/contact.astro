@@ -1,38 +1,22 @@
 ---
-/** Contact page. Actual email/social URLs come from profile.yaml. Empty demo profiles
- * remain non-clickable. The copy-email action has a manual-copy fallback.
+/** Public contact fields come from profile.yaml; empty values are omitted.
+ * Email copying works without storage and has a manual-copy fallback.
  */
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Icon from '../components/Icon.astro';
 import SocialLinks from '../components/SocialLinks.astro';
-import { profile, url } from '../lib/data';
+import { profile, socials } from '../lib/data';
 ---
 
-<Base
-  title="Contact"
-  description="A project, a question, or a shared curiosity. Start a conversation."
->
+<Base title="Contact" description={`Contact ${profile.name}.`}>
   <div class="shell">
-    <PageIntro
-      icon="mail"
-      eyebrow="Good conversations open doors"
-      title="Let’s make a connection."
-      description="Have a project in mind, an interesting idea, or something you think I should read? I’d love to hear about it."
-    />
+    <PageIntro title="Contact" />
     <section class="contact-layout section-bottom">
-      <div class="contact-main">
-        <span class="contact-symbol">
-          <Icon name="mail" size={55} />
-        </span>
-        <h2>
-          A simple hello
-          <br />
-          can go <em>a long way.</em>
-        </h2>
+      <div class="contact-main" data-reveal>
+        <h2>Email</h2>
         {profile.email ? (
           <div class="email-block">
-            <span class="eyebrow">Drop me a line</span>
             <a class="email-link" href={`mailto:${profile.email}`}>
               {profile.email}
             </a>
@@ -43,34 +27,19 @@ import { profile, url } from '../lib/data';
             <span class="copy-status" role="status" aria-live="polite"></span>
           </div>
         ) : (
-          <p class="contact-pending">
-            Contact details are coming soon. In the meantime, explore the projects and writing.
-          </p>
+          <p class="contact-pending">Email is currently unavailable.</p>
         )}
-        <a class="text-link" href={url('/projects/')}>
-          Explore the work{' '}
-          <span class="small-plus" aria-hidden="true">
-            +
-          </span>
-        </a>
       </div>
-      <aside class="contact-aside">
-        <div class="eyebrow">Reasons to say hello</div>
-        <div>
-          <h3>Build something together</h3>
-          <p>Thoughtful projects, open-source ideas, and opportunities to learn through doing.</p>
-        </div>
-        <div>
-          <h3>Exchange perspectives</h3>
-          <p>Technology, education, and the small ideas that can lead to something useful.</p>
-        </div>
-        <div>
-          <h3>Elsewhere on the internet</h3>
-          <SocialLinks />
-        </div>
+      <aside class="contact-aside" data-reveal>
+        {socials.length > 0 && (
+          <div>
+            <h2>Profiles</h2>
+            <SocialLinks />
+          </div>
+        )}
         {profile.location && (
           <div>
-            <span class="eyebrow">Based in</span>
+            <h2>Location</h2>
             <p>{profile.location}</p>
           </div>
         )}

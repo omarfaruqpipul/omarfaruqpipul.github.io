@@ -38,7 +38,7 @@
   flex-shrink: 0;
 }
 .resume-document {
-  padding: 55px 60px;
+  padding: 40px;
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 8px;
@@ -356,8 +356,29 @@
   box-shadow: none;
 }
 
-/* Measurement and print share fixed physical dimensions. Never use viewport
- * breakpoints inside this block. Body remains 10.5pt even in compact spacing.
+/* EDIT LAYOUT: 60/40 columns share a 7mm gutter. The source webpage uses
+ * the same typography as the PDF; only the webpage stacks on small screens.
+ * Keep these units physical so mobile previews and PDFs measure identically.
+ */
+.cv-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  column-gap: 7mm;
+  align-items: start;
+}
+.cv-column {
+  min-width: 0;
+}
+.cv-full {
+  display: flow-root;
+}
+.cv-sidebar .cv-entry-heading {
+  flex-wrap: wrap;
+  gap: 0.5mm 2mm;
+}
+
+/* Measurement and print share fixed A4 dimensions. Body text stays 10pt;
+ * compact mode adjusts whitespace only, never content or type size.
  */
 #resume-print-output {
   position: fixed;
@@ -380,94 +401,105 @@
   box-sizing: border-box;
   width: 210mm;
   height: 297mm;
-  padding: 14mm;
+  padding: 11mm;
   background: white;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 10.5pt;
-  line-height: 1.4;
+  font-size: 10pt;
+  line-height: 1.3;
 }
 .resume-sheet-content {
   height: 100%;
-  display: flow-root;
+  display: flex;
+  flex-direction: column;
 }
-.resume-sheet .cv-header {
-  padding-bottom: 3mm;
-  gap: 5mm;
+.resume-sheet-content > .cv-header,
+.resume-sheet-content > .cv-running-header,
+.resume-sheet-content > .cv-full {
+  flex-shrink: 0;
 }
-.resume-sheet .cv-header .eyebrow {
+.resume-sheet-content > .cv-columns {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.resume-sheet .cv-column {
+  min-height: 0;
+}
+:is(.resume-sheet, .resume-document) .cv-header {
+  padding-bottom: 2.5mm;
+  gap: 4mm;
+}
+:is(.resume-sheet, .resume-document) .cv-header .eyebrow {
   display: none;
 }
-.resume-sheet .cv-name {
+:is(.resume-sheet, .resume-document) .cv-name {
   font-size: 23pt;
   line-height: 1.15;
   letter-spacing: -0.04em;
   color: var(--ink);
 }
-.resume-sheet .cv-headline {
-  font-size: 10.5pt;
-  margin-top: 2mm;
+:is(.resume-sheet, .resume-document) .cv-headline {
+  font-size: 10pt;
+  margin-top: 1.5mm;
 }
-.resume-sheet .cv-contact {
+:is(.resume-sheet, .resume-document) .cv-contact {
   font-size: 9pt;
-  margin-top: 2mm;
+  margin-top: 1.5mm;
   gap: 1mm 4mm;
 }
-.resume-sheet .cv-portrait {
+:is(.resume-sheet, .resume-document) .cv-portrait {
   width: 18mm;
 }
-.resume-sheet .cv-portrait img {
+:is(.resume-sheet, .resume-document) .cv-portrait img {
   width: 18mm;
   height: 22mm;
 }
-.resume-sheet .cv-portrait figcaption {
+:is(.resume-sheet, .resume-document) .cv-portrait figcaption {
   font-size: 8pt;
 }
-.resume-sheet .cv-section {
-  margin-top: 4mm;
-}
-.resume-sheet .cv-section-title {
-  font-size: 10pt;
-  line-height: 1.3;
-  padding-bottom: 1.5mm;
-  margin: 0 0 2.5mm;
-  letter-spacing: 0.08em;
-}
-.resume-sheet .cv-entry + .cv-entry {
+:is(.resume-sheet, .resume-document) .cv-section {
   margin-top: 3mm;
 }
-.resume-sheet .cv-entry-heading {
-  gap: 3mm;
+:is(.resume-sheet, .resume-document) .cv-section-title {
+  font-size: 10pt;
+  line-height: 1.25;
+  padding-bottom: 1mm;
+  margin: 0 0 1.5mm;
+  letter-spacing: 0.06em;
 }
-.resume-sheet .cv-entry-heading h3 {
-  font-size: 10.5pt;
-  line-height: 1.35;
+:is(.resume-sheet, .resume-document) .cv-entry + .cv-entry {
+  margin-top: 2mm;
 }
-.resume-sheet .cv-date {
-  font-size: 9pt;
+:is(.resume-sheet, .resume-document) .cv-entry-heading {
+  gap: 0.5mm 2mm;
 }
-.resume-sheet .cv-example {
+:is(.resume-sheet, .resume-document) .cv-entry-heading h3 {
+  font-size: 10pt;
+  line-height: 1.3;
+}
+:is(.resume-sheet, .resume-document) .cv-date {
+  font-size: 8.5pt;
+}
+:is(.resume-sheet, .resume-document) .cv-example {
   font-size: 8pt;
   margin-left: 2mm;
 }
-.resume-sheet .cv-subtitle {
+:is(.resume-sheet, .resume-document) .cv-subtitle {
+  font-size: 9.5pt;
+  line-height: 1.3;
+  margin-top: 0.4mm;
+}
+:is(.resume-sheet, .resume-document) :is(.cv-summary, .cv-detail, .cv-bullet, .cv-resource) {
   font-size: 10pt;
-  line-height: 1.4;
-  margin-top: 0.5mm;
+  line-height: 1.3;
+  margin-top: 0.7mm;
 }
-.resume-sheet .cv-summary,
-.resume-sheet .cv-detail,
-.resume-sheet .cv-bullet,
-.resume-sheet .cv-resource {
-  font-size: 10.5pt;
-  line-height: 1.4;
-  margin-top: 1.3mm;
+:is(.resume-sheet, .resume-document) .cv-resource {
+  font-size: 8.5pt;
+  margin-right: 2.5mm;
 }
-.resume-sheet .cv-resource {
-  font-size: 9pt;
-  margin-right: 4mm;
-}
-.resume-sheet .cv-bullet {
+:is(.resume-sheet, .resume-document) .cv-bullet {
   padding-left: 3mm;
 }
 .resume-sheet .cv-running-header {
@@ -479,35 +511,32 @@
 }
 .resume-sheet .sheet-footer {
   position: absolute;
-  bottom: 6mm;
-  right: 14mm;
+  bottom: 5mm;
+  right: 11mm;
   font-size: 8pt;
   color: var(--muted);
 }
-.resume-sheet.density-compact .cv-section {
-  margin-top: 2.5mm;
-}
-.resume-sheet.density-compact .cv-section-title {
-  margin-bottom: 1.7mm;
-}
-.resume-sheet.density-compact .cv-entry + .cv-entry {
+:is(.resume-sheet, .resume-document).density-compact .cv-section {
   margin-top: 2mm;
 }
-.resume-sheet.density-compact .cv-summary,
-.resume-sheet.density-compact .cv-detail,
-.resume-sheet.density-compact .cv-bullet {
-  margin-top: 0.8mm;
+:is(.resume-sheet, .resume-document).density-compact .cv-section-title {
+  margin-bottom: 1mm;
 }
+:is(.resume-sheet, .resume-document).density-compact .cv-entry + .cv-entry {
+  margin-top: 1.5mm;
+}
+:is(.resume-sheet, .resume-document).density-compact :is(.cv-summary, .cv-detail, .cv-bullet) {
+  margin-top: 0.5mm;
+}
+/* Overflow stays visible for diagnosis, but printing is disabled. Never clip it. */
 .resume-sheet.sheet-overflow {
   outline: 2px solid #b64222;
-  height: auto;
-  min-height: 297mm;
-}
-.resume-sheet.sheet-overflow .resume-sheet-content {
-  height: auto;
 }
 
-@media (max-width: 800px) {
+@media screen and (max-width: 800px) {
+  .resume-document .cv-columns {
+    display: block;
+  }
   .resume-toolbar {
     align-items: start;
     flex-direction: column;
@@ -530,7 +559,7 @@
     padding: 15px;
   }
 }
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   #resume-print-dialog {
     width: 100vw;
     height: 100dvh;
@@ -572,8 +601,10 @@
     flex-wrap: wrap;
   }
   /* The measured sheets keep desktop typography even on a narrow device. */
-  .resume-sheet .cv-header,
-  .resume-sheet .cv-entry-heading {
+  .resume-sheet .cv-header {
+    flex-wrap: nowrap;
+  }
+  .resume-sheet .cv-main .cv-entry-heading {
     flex-wrap: nowrap;
   }
 }
@@ -632,12 +663,19 @@
   /* No-JS fallback prints the full source; the controlled two-page workflow
    * requires the dialog. This never silently removes source information. */
   body:not(.resume-printing) .resume-screen {
-    width: 100%;
-    padding: 14mm;
+    width: 210mm;
+    max-width: none;
+    margin: 0;
+    padding: 11mm;
   }
   body:not(.resume-printing) .resume-document {
     border: 0;
     padding: 0;
+    background: white;
+    --ink: #17243b;
+    --muted: #354156;
+    --accent: #244b87;
+    --line: #cbd3dd;
   }
   body:not(.resume-printing) .cv-entry {
     break-inside: avoid;

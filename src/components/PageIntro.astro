@@ -5,7 +5,7 @@
 import Icon from './Icon.astro';
 interface Props {
   icon?: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description?: string;
 }
@@ -13,10 +13,12 @@ const { eyebrow, title, description, icon = 'compass' } = Astro.props;
 ---
 
 <div class="page-intro">
-  <div class="eyebrow">
-    <Icon name={icon} size={18} />
-    {eyebrow}
-  </div>
+  {eyebrow && (
+    <div class="eyebrow">
+      <Icon name={icon} size={18} />
+      {eyebrow}
+    </div>
+  )}
   <h1>{title}</h1>
   {description && <p>{description}</p>}
   <slot />

@@ -38,6 +38,8 @@ export const resumeOverrideSchema = z
     selected: z.boolean().default(true),
     summary: z.string().optional(),
     highlights: z.array(z.string()).optional(),
+    // Use [] to omit long website metadata (e.g. coursework) from the résumé.
+    details: z.array(z.string()).optional(),
   })
   .default({ enabled: true, selected: true });
 export type ResourceLink = z.infer<typeof resourceLinkSchema>;

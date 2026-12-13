@@ -3,16 +3,18 @@
  * data-choice keys connect visible content to selection checkboxes. Each direct
  * child of an entry is a printable block; pagination splits only between them.
  */
+import ResumeSection from './ResumeSection.astro';
 import { profile, url } from '../../lib/data';
-import { resumeConfig, detailKey, type ResumeSection } from '../../lib/resume';
+import { resumeConfig, type ResumeSection as ResumeSectionData } from '../../lib/resume';
 interface Props {
-  sections: ResumeSection[];
+  sections: ResumeSectionData[];
 }
 const { sections } = Astro.props;
 const contacts = profile.socials.filter((s) => s.url && s.showOnResume);
 ---
 
-<article class="resume-document" data-resume-source>
+<!-- Compact whitespace also gives the no-JavaScript print fallback its one-page layout. -->
+<article class="resume-document density-compact" data-resume-source>
   <header class="cv-header">
     <div class="cv-identity">
       <div class="eyebrow">Curriculum vitae</div>
@@ -49,58 +51,23 @@ const contacts = profile.socials.filter((s) => s.url && s.showOnResume);
       </figure>
     )}
   </header>
-  {sections.map((section) => (
-    <section class="cv-section" data-section={section.id} data-choice={`section:${section.id}`}>
-      <h2 class="cv-section-title">{section.label}</h2>
-      {section.entries.map((entry) => {
-        const key = `${section.id}:${entry.id}`;
-        return (
-          <article
-            class:list={['cv-entry', entry.compact && 'cv-skill']}
-            data-entry={entry.id}
-            data-choice={`entry:${key}`}
-          >
-            {(entry.title || entry.subtitle || entry.date || entry.sample) && (
-              <div class="cv-entry-lead">
-                <div class="cv-entry-heading">
-                  <h3>
-                    {entry.title}
-                    {entry.sample && <span class="cv-example">Example</span>}
-                  </h3>
-                  {entry.date && <span class="cv-date">{entry.date}</span>}
-                </div>
-                {entry.subtitle && <p class="cv-subtitle">{entry.subtitle}</p>}
-              </div>
-            )}
-            {entry.summary && (
-              <p class="cv-summary" data-choice={`description:${key}`}>
-                {entry.summary}
-              </p>
-            )}
-            {entry.details.map((detail) => (
-              <p class="cv-detail" data-choice={`detail:${key}:${detailKey(detail)}`}>
-                {detail}
-              </p>
-            ))}
-            {entry.highlights.map((highlight, index) => (
-              <p
-                class="cv-bullet"
-                data-choice={`highlight:${key}:${detailKey(highlight)}:${entry.highlights.slice(0, index).filter((text) => text === highlight).length}`}
-              >
-                {highlight}
-              </p>
-            ))}
-            {entry.links.map((link) => (
-              <p
-                class="cv-resource"
-                data-choice={`link:${key}:${detailKey(link.label + link.url)}`}
-              >
-                <a href={url(link.url)}>{link.label}</a>
-              </p>
-            ))}
-          </article>
-        );
-      })}
-    </section>
-  ))}
+  <!-- DOM reading order is full-width content, main column, then sidebar. -->
+  <div class="cv-full">
+    {sections
+      .filter((section) => section.placement === 'full')
+      .map((section) => (
+        <ResumeSection section={section} />
+      ))}
+  </div>
+  <div class="cv-columns">
+    {(['main', 'sidebar'] as const).map((placement) => (
+      <div class={`cv-column cv-${placement}`} data-column={placement}>
+        {sections
+          .filter((section) => section.placement === placement)
+          .map((section) => (
+            <ResumeSection section={section} />
+          ))}
+      </div>
+    ))}
+  </div>
 </article>

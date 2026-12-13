@@ -456,7 +456,14 @@ button {
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 45px 30px;
+  align-items: start;
+  gap: 24px 30px;
+}
+/* Measured row spans pack cards without changing source or keyboard order. */
+.project-grid[data-masonry] {
+  grid-auto-rows: 1px;
+  grid-auto-flow: row dense;
+  row-gap: 0;
 }
 .project-card {
   min-width: 0;
@@ -1403,9 +1410,6 @@ button {
   margin-top: 15px;
   font-size: 0.9rem;
 }
-.all-projects {
-  row-gap: 60px;
-}
 .blog-list .post-row {
   padding-block: 34px;
 }
@@ -1492,24 +1496,10 @@ button {
 }
 .case-study-grid {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 75px;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
   padding-top: 60px;
-}
-.case-meta > div {
-  margin-bottom: 28px;
-}
-.case-meta .eyebrow {
-  margin-bottom: 8px;
-}
-.case-meta p {
-  font-size: 0.87rem;
-}
-.case-meta .tag-list {
-  margin-top: 10px;
-}
-.case-meta > a {
-  margin-bottom: 12px;
 }
 /* Long-form Markdown: readable text, tables, code, and links. */
 .prose {
@@ -1885,9 +1875,6 @@ button {
     gap: 45px;
     grid-template-columns: 190px minmax(0, 1fr);
   }
-  .case-study-grid {
-    gap: 45px;
-  }
   .project-detail-visual .project-visual {
     padding-inline: 18%;
   }
@@ -2064,10 +2051,6 @@ button {
   .article-toc a {
     font-size: 0.7rem;
   }
-  .case-study-grid {
-    grid-template-columns: 170px minmax(0, 1fr);
-    gap: 35px;
-  }
   .project-detail-visual .note-paper h3 {
     font-size: 37px;
   }
@@ -2180,7 +2163,7 @@ button {
   }
   .project-grid {
     grid-template-columns: 1fr;
-    gap: 38px;
+    gap: 24px;
   }
   .project-visual {
     aspect-ratio: 1.5;
@@ -2449,24 +2432,6 @@ button {
   .project-detail-visual .signal-stat > strong {
     font-size: 20px;
   }
-  .case-study-grid {
-    grid-template-columns: 1fr;
-    gap: 35px;
-    padding-top: 35px;
-  }
-  .case-meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    padding-bottom: 25px;
-    border-bottom: 1px solid var(--line);
-  }
-  .case-meta > div {
-    margin-bottom: 0;
-  }
-  .case-meta > div:nth-child(3) {
-    grid-column: 1 / -1;
-  }
   .prose {
     font-size: 0.94rem;
   }
@@ -2548,6 +2513,15 @@ button {
     margin: 20px 0 0;
     display: flex;
     justify-content: center;
+  }
+}
+
+@media print {
+  .project-grid {
+    display: block;
+  }
+  .project-grid > .project-card {
+    margin-bottom: 24px;
   }
 }
 @media (max-width: 380px) {
@@ -2955,7 +2929,101 @@ button {
   font-size: 0.8rem;
 }
 .project-full-details {
-  margin-top: 24px;
+  margin: 0;
+}
+/* Project information uses stacked fields, including inside card disclosures.
+ * Keep these rules scoped: Journey metadata and printed resumes have their own layout.
+ */
+.case-meta {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+.case-meta > * + * {
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.case-meta > .resource-links {
+  margin: 0;
+}
+.case-meta .tag-list {
+  margin-top: 8px;
+  gap: 8px;
+}
+.case-meta .tag-list > span {
+  padding: 6px 10px;
+  line-height: 1.5;
+}
+:is(.case-meta, .project-details) .entry-metadata {
+  margin: 0;
+  gap: 24px;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+:is(.case-meta, .project-details) .entry-metadata > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+:is(.case-meta, .project-details) .entry-metadata dt,
+:is(.case-meta, .project-details) .metadata-label {
+  color: black;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+}
+.project-card .entry-metadata dt {
+  font-weight: 700;
+}
+:is(.case-meta, .project-details) .entry-metadata dd {
+  white-space: pre-line;
+  color: rgb(142, 138, 138);
+  overflow-wrap: break-word;
+}
+.project-details .entry-expanded {
+  display: grid;
+  gap: 32px;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.project-details .entry-expanded > div {
+  margin: 0;
+}
+.project-details .entry-expanded ul {
+  margin-top: 8px;
+}
+.project-details .entry-expanded li + li {
+  margin-top: 12px;
+}
+.project-details.entry-disclosure summary {
+  padding-block: 20px;
+}
+.project-details.entry-disclosure .entry-expanded {
+  padding-block: 8px 16px;
+}
+@media (max-width: 1000px) {
+  .case-study-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-top: 40px;
+  }
+  .case-meta {
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .case-basics .entry-metadata {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .case-basics .entry-metadata {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .journey-group-description {
   color: var(--muted);

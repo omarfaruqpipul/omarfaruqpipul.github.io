@@ -10,7 +10,13 @@ import { socials } from '../lib/data';
   <div class="social-profiles">
     {socials.map((social) =>
       social.url ? (
-        <a class="social-profile" href={social.url}>
+        <a
+          class="social-profile"
+          href={social.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${social.label} (opens in a new tab)`}
+        >
           <Icon name={social.icon} size={21} />
           <span>{social.label}</span>
           <Icon name="link" size={15} />

@@ -160,7 +160,6 @@ const active = (path: string) =>
           <a href={url('/about/')}>About</a>
           <a href={url('/resume/')}>Résumé</a>
           <a href={url('/contact/')}>Contact</a>
-          {deployment.origin && <a href={url('/rss.xml')}>RSS feed</a>}
         </div>
       </div>
       <div class="shell footer-bottom">
@@ -231,6 +230,7 @@ const active = (path: string) =>
       });
       // Reveals never gate visibility; reduced motion and printing cancel them.
       import '../scripts/page-motion';
+      import '../scripts/project-masonry';
     </script>
   </body>
 </html>

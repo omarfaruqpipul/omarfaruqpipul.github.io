@@ -20,10 +20,16 @@ const Wrapper = expanded ? 'div' : 'details';
 ---
 
 {hasDetails && (
-  <Wrapper class:list={[!expanded && 'entry-disclosure', expanded && 'project-full-details']}>
+  <Wrapper
+    class:list={[
+      'project-details',
+      !expanded && 'entry-disclosure',
+      expanded && 'project-full-details',
+    ]}
+  >
     {!expanded && (
       <summary>
-        Contributions & outcomes<span class="sr-only"> for {data.title}</span>
+        Project details<span class="sr-only"> for {data.title}</span>
       </summary>
     )}
     <div class="entry-expanded">

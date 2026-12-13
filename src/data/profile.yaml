@@ -47,17 +47,17 @@ socials:
   - id: linkedin
     label: LinkedIn
     icon: linkedin
-    url: ''
+    url: 'https://www.linkedin.com/in/utshoooooo0/'
     showOnResume: true
   - id: leetcode
     label: LeetCode
     icon: leetcode
-    url: ''
+    url: 'https://leetcode.com/u/utshoooooo0/'
     showOnResume: false
   - id: codeforces
     label: Codeforces
     icon: codeforces
-    url: ''
+    url: 'https://codeforces.com/profile/utsho0o0oo0'
     showOnResume: false
   - id: kaggle
     label: Kaggle

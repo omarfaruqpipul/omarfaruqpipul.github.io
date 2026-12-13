@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import ResourceLinks from '../../components/ResourceLinks.astro';
+import DetailList from '../../components/DetailList.astro';
 import ProjectDetails from '../../components/ProjectDetails.astro';
 import { projects, url, resourceLinks } from '../../lib/data';
 export async function getStaticPaths() {
@@ -45,17 +46,17 @@ const { Content } = await render(project);
       </div>
     )}
     <div class="case-study-grid">
-      <aside class="case-meta">
-        <div>
-          <span class="eyebrow">Role</span>
-          <p>{project.data.role}</p>
+      <aside class="case-meta" aria-label="Project information">
+        <div class="case-basics">
+          <DetailList
+            items={[
+              { label: 'Role', value: project.data.role },
+              { label: 'Status', value: project.data.status },
+            ]}
+          />
         </div>
-        <div>
-          <span class="eyebrow">Status</span>
-          <p>{project.data.status}</p>
-        </div>
-        <div>
-          <span class="eyebrow">Built with</span>
+        <div class="case-technologies">
+          <p class="metadata-label">Built with</p>
           <div class="tag-list">
             {project.data.tags.map((tag) => (
               <span>{tag}</span>

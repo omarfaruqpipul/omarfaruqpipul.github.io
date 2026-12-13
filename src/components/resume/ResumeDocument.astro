@@ -28,7 +28,13 @@ const contacts = profile.socials.filter((s) => s.url && s.showOnResume);
         )}
         {profile.location && <span data-choice="contact:location">{profile.location}</span>}
         {contacts.map((social) => (
-          <a data-choice={`contact:${social.id}`} href={social.url}>
+          <a
+            data-choice={`contact:${social.id}`}
+            href={social.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${social.label} (opens in a new tab)`}
+          >
             {social.label}
           </a>
         ))}

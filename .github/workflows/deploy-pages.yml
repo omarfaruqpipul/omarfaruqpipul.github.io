@@ -41,6 +41,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Install Chromium for résumé export
+        run: npx playwright install --with-deps chromium
+
       - name: Build static site
         run: npm run build
 

@@ -34,17 +34,16 @@ test('pages, theme, and responsive layout', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('search and tag filters compose and recover from no results', async ({ page }) => {
+test('project search includes technologies and recovers from no results', async ({ page }) => {
   await page.goto(path('/projects/'));
   await page.getByRole('searchbox').fill('BD BUS');
   await expect(page.locator('.project-card:visible')).toHaveCount(1);
-  await page.getByRole('button', { name: 'React', exact: true }).click();
+  await expect(page.locator('[data-filter], .filter-tags')).toHaveCount(0);
+  await page.getByRole('searchbox').fill('ExPrEsS.js');
   await expect(page.locator('.project-card:visible')).toHaveCount(1);
   await page.getByRole('searchbox').fill('no matching project');
   await expect(page.getByRole('heading', { name: 'No projects found.' })).toBeVisible();
   await page.getByRole('searchbox').fill('');
-  await expect(page.locator('.project-card:visible')).toHaveCount(1);
-  await page.getByRole('button', { name: 'All projects', exact: true }).click();
   await expect(page.locator('.project-card:visible')).toHaveCount(3);
   await page.goto(path('/blog/'));
   await expect(page.getByRole('heading', { name: 'No articles published yet.' })).toBeVisible();
@@ -233,11 +232,10 @@ test('education project has a credited case study without changing homepage or r
     .locator('.project-card')
     .filter({ has: page.getByRole('link', { name: title, exact: true }) });
   await expect(card).toBeVisible();
-  await page.getByRole('searchbox').fill('');
-  await page.getByRole('button', { name: 'Java Swing', exact: true }).click();
+  await page.getByRole('searchbox').fill('Java Swing');
   await expect(page.locator('.project-card:visible')).toHaveCount(1);
   await expect(card).toBeVisible();
-  await page.getByRole('button', { name: 'All projects', exact: true }).click();
+  await page.getByRole('searchbox').fill('');
   await expect(page.locator('.project-card:visible')).toHaveCount(3);
 
   await card.locator('summary').click();

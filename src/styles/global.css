@@ -2672,7 +2672,7 @@ button {
 }
 
 /* Content customization: shared social profiles, resource links, and portrait.
- * Data lives in profile.yaml, journey.yaml, or Markdown links[] frontmatter.
+ * Data lives in profile.json, journey.json, or Markdown links[] frontmatter.
  */
 .resource-links {
   list-style: none;

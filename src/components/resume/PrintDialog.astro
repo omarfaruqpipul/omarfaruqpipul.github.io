@@ -5,8 +5,7 @@
  */
 import Icon from '../Icon.astro';
 import SelectionCheck from './SelectionCheck.astro';
-import { profile } from '../../lib/data';
-import { resumeConfig, detailKey, type ResumeSection } from '../../lib/resume';
+import { resumeContacts, resumeConfig, detailKey, type ResumeSection } from '../../lib/resume';
 interface Props {
   sections: ResumeSection[];
 }
@@ -17,11 +16,7 @@ const defaults = resumeConfig.print;
 <dialog id="resume-print-dialog" aria-labelledby="print-dialog-title">
   <header class="print-dialog-header">
     <div>
-      <div class="eyebrow">
-        <Icon name="settings" size={17} />
-        Make it your résumé
-      </div>
-      <h2 id="print-dialog-title">Choose what to include</h2>
+      <h2 id="print-dialog-title">Customize résumé</h2>
     </div>
     <button type="button" class="icon-button" data-close-print aria-label="Close print options">
       <Icon name="close" />
@@ -40,34 +35,24 @@ const defaults = resumeConfig.print;
           Reset defaults
         </button>
       </div>
+      <label class="paper-size">
+        Paper size
+        <select id="paper-size">
+          <option value="A4">A4</option>
+          <option value="Letter">US Letter</option>
+        </select>
+      </label>
       <p class="selection-help">
         Your name and headline stay visible. Choose sections and individual details below.
       </p>
-      <fieldset class="print-contact-options">
-        <legend>Contact & portrait</legend>
-        {profile.email && (
-          <SelectionCheck choice="contact:email" label="Email" selected={defaults.email} />
-        )}
-        {profile.location && (
-          <SelectionCheck choice="contact:location" label="Location" selected={defaults.location} />
-        )}
-        {profile.socials
-          .filter((s) => s.url && s.showOnResume)
-          .map((social) => (
-            <SelectionCheck
-              choice={`contact:${social.id}`}
-              label={social.label}
-              selected={defaults.socials}
-            />
+      {resumeContacts.length > 0 && (
+        <fieldset class="print-contact-options">
+          <legend>Contact information</legend>
+          {resumeContacts.map(({ id, label, selected }) => (
+            <SelectionCheck choice={`contact:${id}`} label={label} selected={selected} />
           ))}
-        {profile.portrait && (
-          <SelectionCheck
-            choice="contact:portrait"
-            label={profile.portraitDemo ? 'Portrait (demo photo)' : 'Portrait'}
-            selected={defaults.portrait}
-          />
-        )}
-      </fieldset>
+        </fieldset>
+      )}
       {sections.map((section) => (
         <fieldset class="print-section-options" data-control-section={section.id}>
           <legend>
@@ -126,12 +111,12 @@ const defaults = resumeConfig.print;
         </fieldset>
       ))}
     </aside>
-    <section class="print-preview" aria-label="A4 résumé preview">
+    <section class="print-preview" aria-label="Résumé preview">
       <div class="preview-heading">
         <span>PRINT PREVIEW</span>
         <span data-preview-count>Preparing…</span>
       </div>
-      <div id="resume-preview-pages"></div>
+      <div id="resume-preview-pages" aria-hidden="true" inert></div>
     </section>
   </div>
   <footer class="print-dialog-footer">
@@ -139,7 +124,9 @@ const defaults = resumeConfig.print;
       <p id="print-status" role="status" aria-live="polite">
         Preparing your résumé…
       </p>
-      <p class="print-instructions">A4 · 100% scale · browser headers and footers off</p>
+      <p class="print-instructions">
+        Match the paper size, use 100% scale and turn off browser headers and footers.
+      </p>
     </div>
     <button type="button" class="button button-primary" id="print-selected" disabled>
       <Icon name="print" size={18} />
@@ -149,7 +136,4 @@ const defaults = resumeConfig.print;
 </dialog>
 <!-- Kept outside the modal: fixed-position dialogs can truncate multipage printing. -->
 <div id="resume-print-output" aria-hidden="true" inert></div>
-<div id="resume-print-blocked">
-  Open “Print / Save PDF” on the résumé page and choose content that fits within two pages before
-  printing.
-</div>
+<div id="resume-print-blocked">Choose at least one résumé section before printing.</div>

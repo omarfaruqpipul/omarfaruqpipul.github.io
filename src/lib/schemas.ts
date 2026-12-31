@@ -1,5 +1,5 @@
 /** Shared content contracts. Add optional fields here before rendering them.
- * Icon names are validated so misspellings in YAML produce useful build errors.
+ * Icon names are validated so misspellings in JSON or Markdown produce useful build errors.
  */
 import { z } from 'zod';
 import { hasIcon } from './icons';
@@ -25,7 +25,7 @@ export const customDetailSchema = z.object({
   value: z.string().min(1),
   url: resourceUrlSchema.optional(),
 });
-// Plain names remain valid so existing YAML needs no migration.
+// Authors can be plain names or objects with a profile link.
 export const authorSchema = z.union([
   z.string().min(1),
   z.object({ name: z.string().min(1), url: resourceUrlSchema.optional() }),

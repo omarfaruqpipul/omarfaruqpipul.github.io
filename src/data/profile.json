@@ -1,0 +1,110 @@
+{
+  "_help": {
+    "editing": "Edit the fields below _help. Use double quotes for keys and text, omit trailing commas, and keep published IDs stable. Use \"\" for empty text and [] for empty lists.",
+    "name": "Public name used across the site, on the résumé and on the social preview. Set monogram to two initials for the logo and portrait fallback.",
+    "role": "Homepage tagline. Override it with headline in resume.json.",
+    "description": "Homepage introduction. Override it with summary in resume.json.",
+    "bio": "Each item becomes one paragraph on About.",
+    "email": "Enter only the address. Leave it empty to hide email links.",
+    "phone": "Optional public résumé phone number. Leave blank to omit it.",
+    "location": "City and country. Leave empty to hide.",
+    "portrait": "Put the file in public/images/ and use /images/filename.webp here. An empty path shows initials.",
+    "portraitAlt": "Describe the portrait. Set portraitDemo to false for your own photo and true for a demo.",
+    "portraitPosition": "Set horizontal and vertical crop positions, such as 50% 35%.",
+    "resumePdf": "Optional download in public/, such as /resume.pdf. Independent of the automatically generated résumé.",
+    "socials": "Give each profile a unique id, label, icon and URL. Set showOnResume to true to include it in the résumé options. Empty URLs appear only as placeholders in sample mode.",
+    "icons": "Use github, linkedin, leetcode, codeforces, kaggle, google-scholar or globe. See src/lib/icons.ts for all icons.",
+    "showSamples": "Set false to hide sample entries, projects, articles and skills. Set sample to false on your real content.",
+    "skills": "Each group needs a unique id, a category and an items list. List only verified skills as real content.",
+    "researchInterests": "Add one topic per item or leave the list empty to hide this section."
+  },
+  "name": "Md Omar Faruq Pipul",
+  "monogram": "OF",
+  "role": "Technical Support Engineer · CSE Graduate",
+  "description": "I support ThemeWagon dashboards through debugging and code fixes, and build web applications with React, Node.js, Express, and MongoDB.",
+  "bio": [
+    "I’m a Computer Science and Engineering graduate from Leading University, Sylhet. I completed my B.Sc. (Honours) in 2024.",
+    "Since March 2025, I have worked as a Technical Support Engineer at ThemeWagon, Technext Limited. I investigate dashboard issues, debug template code, implement fixes, guide customers through customization, and help maintain the ThemeWagon website.",
+    "My undergraduate project, BD BUS, is a full-stack bus booking application built with React, Node.js, Express, and MongoDB. My interests include software engineering and architecture, which I plan to develop further through postgraduate study."
+  ],
+  "email": "omarfaruqpipul@gmail.com",
+  "phone": "",
+  "location": "Sylhet, Bangladesh",
+  "portrait": "/images/omar-faruq-pipul.png",
+  "resumePdf": "",
+  "socials": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/utsaho",
+      "showOnResume": true
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "url": "https://www.linkedin.com/in/utshoooooo0/",
+      "showOnResume": true
+    },
+    {
+      "id": "leetcode",
+      "label": "LeetCode",
+      "icon": "leetcode",
+      "url": "https://leetcode.com/u/utshoooooo0/",
+      "showOnResume": false
+    },
+    {
+      "id": "codeforces",
+      "label": "Codeforces",
+      "icon": "codeforces",
+      "url": "https://codeforces.com/profile/utsho0o0oo0",
+      "showOnResume": false
+    },
+    {
+      "id": "kaggle",
+      "label": "Kaggle",
+      "icon": "kaggle",
+      "url": "",
+      "showOnResume": false
+    },
+    {
+      "id": "google-scholar",
+      "label": "Google Scholar",
+      "icon": "google-scholar",
+      "url": "",
+      "showOnResume": false
+    }
+  ],
+  "showSamples": false,
+  "skills": [
+    {
+      "id": "languages",
+      "category": "Programming languages",
+      "items": ["JavaScript", "TypeScript"],
+      "sample": false
+    },
+    {
+      "id": "web",
+      "category": "Frontend",
+      "items": ["React", "HTML", "CSS", "Tailwind CSS", "Bootstrap"],
+      "sample": false
+    },
+    {
+      "id": "backend",
+      "category": "Backend & data",
+      "items": ["Node.js", "Express.js", "MongoDB"],
+      "sample": false
+    },
+    {
+      "id": "tools",
+      "category": "Tools & documentation",
+      "items": ["Git", "LaTeX", "Microsoft Office", "LibreOffice"],
+      "sample": false
+    }
+  ],
+  "researchInterests": [],
+  "portraitAlt": "Portrait of Md Omar Faruq Pipul wearing a blue shirt and navy tie",
+  "portraitDemo": false,
+  "portraitPosition": "50% 30%"
+}

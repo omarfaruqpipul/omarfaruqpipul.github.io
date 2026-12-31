@@ -4,6 +4,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { unified } from '@astrojs/markdown-remark';
+import { resumeDevDownload } from './scripts/generate-resume.mjs';
 import deployment from './site.config.mjs';
 import { withBase } from './src/lib/urls.mjs';
 
@@ -24,6 +25,8 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'always',
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss(), { name: 'resume-dev-download', configureServer: resumeDevDownload }],
+  },
   markdown: { processor: unified({ remarkPlugins: [prefixMarkdownLinks] }) },
 });

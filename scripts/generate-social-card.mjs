@@ -1,10 +1,9 @@
 /** Generated from the same public identity as the website. No academic grades or
- * slogans are embedded in this asset. Change SVG layout here, identity in YAML.
+ * slogans are embedded in this asset. Change SVG layout here, identity in profile.json.
  */
-import { readFile, mkdir } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
-import { parse } from 'yaml';
-const profile = parse(await readFile(new URL('../src/data/profile.yaml', import.meta.url), 'utf8'));
+import profile from '../src/data/profile.json' with { type: 'json' };
 const xml = (value) =>
   String(value).replace(
     /[&<>"']/g,

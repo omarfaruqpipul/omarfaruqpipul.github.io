@@ -1,0 +1,134 @@
+{
+  "_help": {
+    "editing": "Edit the fields below _help. Use double quotes for keys and text, omit trailing commas, and keep published IDs stable. Use \"\" for empty text and [] for empty lists.",
+    "headline": "Leave empty to use role from profile.json.",
+    "summary": "Leave empty to use description from profile.json.",
+    "print": "Choose default contact fields and entry details for download and printing. Use Reset defaults to clear saved choices.",
+    "pages": "The download uses A4. Custom printing supports A4 and US Letter. Keep descriptions concise and let content flow across pages.",
+    "sections": "Sections appear in array order, in a single column. Empty sections disappear. Set enabled for visibility and selected for default printing.",
+    "entryIds": "Use [] for all available entries or list IDs in your preferred order. Use journey.json entry IDs, profile.json skill IDs or Markdown filenames without .md for projects and articles. Research includes publications.",
+    "overrides": "Use resume.summary, resume.highlights and resume.details in the source entry to customize résumé wording. Set resume.details to [] to omit long metadata.",
+    "custom": "Copy the Languages section with unique IDs. Edit its label, icon and entries. Use an empty title for a text-only entry."
+  },
+  "headline": "Technical Support Engineer · CSE Graduate",
+  "summary": "Computer Science and Engineering graduate with experience in technical support for premium ThemeWagon dashboards and full-stack development using React, Node.js, Express and MongoDB.",
+  "print": {
+    "email": true,
+    "location": true,
+    "socials": true,
+    "descriptions": true,
+    "details": true,
+    "links": true,
+    "phone": true,
+    "portfolio": true
+  },
+  "sections": [
+    {
+      "id": "summary",
+      "label": "Professional Summary",
+      "source": "summary",
+      "icon": "user",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "experience",
+      "label": "Work Experience",
+      "source": "experience",
+      "icon": "briefcase",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "projects",
+      "label": "Projects",
+      "source": "projects",
+      "icon": "project",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "education",
+      "label": "Education",
+      "source": "education",
+      "icon": "graduation",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "skills",
+      "label": "Technical Skills",
+      "source": "skills",
+      "icon": "code",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "certifications",
+      "label": "Certifications",
+      "source": "certification",
+      "icon": "certificate",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "awards",
+      "label": "Awards and Achievements",
+      "source": "award",
+      "icon": "award",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "research",
+      "label": "Publications and Research",
+      "source": "research",
+      "icon": "research",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "volunteering",
+      "label": "Volunteering",
+      "source": "volunteering",
+      "icon": "community",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "writing",
+      "label": "Selected Writing",
+      "source": "writing",
+      "icon": "pen",
+      "enabled": true,
+      "selected": true,
+      "entryIds": []
+    },
+    {
+      "id": "languages-spoken",
+      "label": "Languages",
+      "source": "custom",
+      "icon": "globe",
+      "enabled": true,
+      "selected": true,
+      "entries": [
+        {
+          "id": "spoken-languages",
+          "title": "",
+          "summary": "Bengali (native). English (self-assessed) — B2 in reading, speaking and writing, C1 in listening.",
+          "highlights": [],
+          "links": []
+        }
+      ]
+    }
+  ]
+}

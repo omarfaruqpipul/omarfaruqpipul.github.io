@@ -1,12 +1,21 @@
 /** Build temporary copies to verify empty states, publication rules, and metadata.
  * Source files in the working project are never changed; fixture directories are cleaned up.
  */
-import { cp, mkdtemp, readFile, writeFile, symlink, access, rm } from 'node:fs/promises';
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  writeFile,
+  symlink,
+  access,
+  rm,
+} from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { parse, stringify } from 'yaml';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -31,15 +40,24 @@ try {
     'src',
     'public',
     'astro.config.mjs',
+    'scripts/generate-resume.mjs',
     'site.config.mjs',
     'tsconfig.json',
     'package.json',
   ])
     await cp(path.join(root, name), path.join(fixture, name), { recursive: true });
-  await symlink(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
-  const profile = parse(await readFile(path.join(fixture, 'src/data/profile.yaml'), 'utf8'));
+  // Share installed packages, but give this build its own Astro and Vite caches.
+  // Sharing the whole directory can bring real posts and projects into empty fixtures.
+  const modules = path.join(root, 'node_modules');
+  const fixtureModules = path.join(fixture, 'node_modules');
+  await mkdir(fixtureModules);
+  for (const name of await readdir(modules)) {
+    if (!name.startsWith('.'))
+      await symlink(path.join(modules, name), path.join(fixtureModules, name), 'dir');
+  }
+  const profile = JSON.parse(await readFile(path.join(fixture, 'src/data/profile.json'), 'utf8'));
   profile.showSamples = false;
-  await writeFile(path.join(fixture, 'src/data/profile.yaml'), stringify(profile));
+  await writeFile(path.join(fixture, 'src/data/profile.json'), JSON.stringify(profile));
   // Empty-state fixtures must remain empty when real content is added to the site.
   // Change only this temporary copy, preserving all production data and posts.
   await rm(path.join(fixture, 'src/content/projects'), { recursive: true });
@@ -54,9 +72,11 @@ try {
     path.join(fixture, 'src/content/blog/learning-by-building.md'),
     { recursive: true },
   );
-  const emptyJourney = parse(await readFile(path.join(fixture, 'src/data/journey.yaml'), 'utf8'));
+  const emptyJourney = JSON.parse(
+    await readFile(path.join(fixture, 'src/data/journey.json'), 'utf8'),
+  );
   emptyJourney.entries = [];
-  await writeFile(path.join(fixture, 'src/data/journey.yaml'), stringify(emptyJourney));
+  await writeFile(path.join(fixture, 'src/data/journey.json'), JSON.stringify(emptyJourney));
   build();
   assert.match(await read('projects/index.html'), /No projects published yet/);
   assert.match(await read('blog/index.html'), /No articles published yet/);
@@ -70,9 +90,10 @@ try {
 
   profile.name = 'Content Fixture';
   profile.email = 'fixture@example.com';
+  profile.phone = '+1 (202) 555-0100';
   profile.researchInterests = ['Accessible computing'];
   profile.socials.find((social) => social.id === 'github').url = 'https://github.com/example';
-  await writeFile(path.join(fixture, 'src/data/profile.yaml'), stringify(profile));
+  await writeFile(path.join(fixture, 'src/data/profile.json'), JSON.stringify(profile));
   const role = {
     id: 'verified-role',
     type: 'experience',
@@ -91,7 +112,7 @@ try {
     ],
     resume: { summary: 'Concise résumé-only wording.', highlights: ['Résumé-only highlight.'] },
   };
-  const journey = parse(await readFile(path.join(fixture, 'src/data/journey.yaml'), 'utf8'));
+  const journey = JSON.parse(await readFile(path.join(fixture, 'src/data/journey.json'), 'utf8'));
   journey.entries = [
     role,
     {
@@ -125,9 +146,11 @@ try {
   journey.sections.find((section) => section.id === 'publications').links = [
     { label: 'My research profile', url: 'https://example.com/research', icon: 'research' },
   ];
-  await writeFile(path.join(fixture, 'src/data/journey.yaml'), stringify(journey));
-  const resume = parse(await readFile(path.join(fixture, 'src/data/resume.yaml'), 'utf8'));
-  resume.sections.find((section) => section.id === 'summary').label = 'Career snapshot';
+  await writeFile(path.join(fixture, 'src/data/journey.json'), JSON.stringify(journey));
+  const resume = JSON.parse(await readFile(path.join(fixture, 'src/data/resume.json'), 'utf8'));
+  // Array order determines the reading order on screen and in print.
+  const summary = resume.sections.find((section) => section.id === 'summary');
+  summary.label = 'Career snapshot';
   resume.sections.sort((a, b) => Number(b.id === 'experience') - Number(a.id === 'experience'));
   resume.sections.push({
     id: 'extra',
@@ -136,7 +159,7 @@ try {
     icon: 'globe',
     entries: [{ id: 'spoken', title: 'Languages', summary: 'Bengali and English' }],
   });
-  await writeFile(path.join(fixture, 'src/data/resume.yaml'), stringify(resume));
+  await writeFile(path.join(fixture, 'src/data/resume.json'), JSON.stringify(resume));
   await writeFile(
     path.join(fixture, 'site.config.mjs'),
     "export default { origin: 'https://example.com', base: '/portfolio' };\n",
@@ -206,7 +229,11 @@ Fixture body.
   assert.match(journeyPage, /resource-primary/);
   assert.match(journeyPage, /href="\/portfolio\/about\/"/);
   assert.doesNotMatch(await read('journey/index.html'), /Concise résumé-only wording/);
+  assert.match(await read('blog/index.html'), /class="filter-tags"/);
+  assert.doesNotMatch(await read('projects/index.html'), /class="filter-tags"/);
   const resumePage = await read('resume/index.html');
+  assert.match(resumePage, /href="tel:\+12025550100"/);
+  assert.match(resumePage, /Fixture Organization · Full time · Fixture city/);
   assert.match(resumePage, /Concise résumé-only wording/);
   assert.match(resumePage, /Résumé-only highlight/);
   assert.match(resumePage, /Bengali and English/);
@@ -246,14 +273,14 @@ Fixture body.
   }
   // Validate failure messages against a real bad edit, rather than only schemas.
   journey.entries[0].links[0].url = 'javascript:alert(1)';
-  await writeFile(path.join(fixture, 'src/data/journey.yaml'), stringify(journey));
+  await writeFile(path.join(fixture, 'src/data/journey.json'), JSON.stringify(journey));
   let invalidError;
   try {
     build();
   } catch (error) {
     invalidError = String(error.stderr || '') + String(error.stdout || '');
   }
-  assert.ok(invalidError?.includes('src/data/journey.yaml'));
+  assert.ok(invalidError?.includes('src/data/journey.json'));
   assert.ok(invalidError?.includes('http(s) URL'));
   console.log(
     'Verified empty states, centralized career updates, real content, optional fields, draft/future/sample exclusion, Markdown base paths, canonical URLs, RSS, and sitemap in isolated builds.',

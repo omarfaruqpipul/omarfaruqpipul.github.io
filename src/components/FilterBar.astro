@@ -4,7 +4,8 @@
  */
 import Icon from './Icon.astro';
 interface Props {
-  tags: string[];
+  // Only the blog requests tag controls. Project technologies stay searchable.
+  tags?: string[];
   kind: string;
 }
 const { tags, kind } = Astro.props;
@@ -18,16 +19,18 @@ const { tags, kind } = Astro.props;
     </label>
     <input id="content-search" type="search" placeholder={`Search ${kind}…`} autocomplete="off" />
   </div>
-  <div class="filter-tags" role="group" aria-label={`Filter ${kind} by tag`}>
-    <button class="filter-button active" data-filter="" aria-pressed="true">
-      All {kind}
-    </button>
-    {tags.map((tag) => (
-      <button class="filter-button" data-filter={tag} aria-pressed="false">
-        {tag}
+  {tags && (
+    <div class="filter-tags" role="group" aria-label={`Filter ${kind} by tag`}>
+      <button class="filter-button active" data-filter="" aria-pressed="true">
+        All {kind}
       </button>
-    ))}
-  </div>
+      {tags.map((tag) => (
+        <button class="filter-button" data-filter={tag} aria-pressed="false">
+          {tag}
+        </button>
+      ))}
+    </div>
+  )}
   <p class="sr-only" id="filter-count" role="status" aria-live="polite"></p>
 </div>
 <script>

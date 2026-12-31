@@ -2,7 +2,7 @@
 
 A personal portfolio built with Astro, TypeScript, and Tailwind CSS. It includes a homepage, about page, career and education timeline, project case studies, blog, contact page, and printable résumé. Everything builds to static files for GitHub Pages.
 
-The design includes responsive layouts, light/dark themes, reduced-motion support, keyboard navigation, local fonts, original project illustrations, and client-side search and tag filters. Core content remains available without JavaScript.
+The design includes responsive layouts, light/dark themes, reduced-motion support, keyboard navigation, local fonts, original project illustrations, and project search with technology keywords, and blog search with tag filters. Core content remains available without JavaScript.
 
 ## Start locally
 
@@ -10,6 +10,7 @@ Use Node.js 24 (the latest 24.x release) and npm. If you use nvm, run `nvm use`.
 
 ```sh
 npm ci
+npx playwright install chromium --only-shell  # Required for résumé downloads and builds
 npm run dev
 ```
 
@@ -18,7 +19,7 @@ Open the local URL printed by Astro, normally `http://localhost:4321`.
 ```sh
 npm run check       # TypeScript, Astro, and content schemas
 npm test           # URL behavior tests
-npm run build      # Generate social image and build static output to dist/
+npm run build      # Build the site, social image and default résumé PDF
 npm run preview    # Preview the production build
 npm run check:output # Check every generated local page/asset reference
 npm run test:content # Isolated empty-state, publishing, and metadata checks
@@ -28,9 +29,9 @@ npm run test:content # Isolated empty-state, publishing, and metadata checks
 
 | Edit                                                                                | Location                                     |
 | ----------------------------------------------------------------------------------- | -------------------------------------------- |
-| Name, biography, email, links, skills, interests, current focus                     | `src/data/profile.yaml`                      |
-| Résumé section order, headline, summary, print defaults                             | `src/data/resume.yaml`                       |
-| Employment, education, volunteering, research, certifications, awards, publications | `src/data/journey.yaml`                      |
+| Name, biography, email, links, skills, interests                                    | `src/data/profile.json`                      |
+| Résumé section order, headline, summary, print defaults                             | `src/data/resume.json`                       |
+| Employment, education, volunteering, research, certifications, awards, publications | `src/data/journey.json`                      |
 | Project case studies                                                                | `src/content/projects/*.md`                  |
 | Blog articles                                                                       | `src/content/blog/*.md`                      |
 | Portrait, résumé PDF, general downloadable assets                                   | `public/`                                    |
@@ -42,40 +43,46 @@ Edit these files locally or with GitHub’s file editor. Once Pages is configure
 
 ### Personalize the profile
 
-Start with `src/data/profile.yaml`. Update your name, initials, biography, interests, and current focus. Use the comments beside each field for editing instructions. YAML uses spaces for indentation and supports comments.
+Start with `src/data/profile.json`. Each file in `src/data/` has a `_help` object with editing tips. These notes stay out of the rendered site. Use double quotes for keys and text, separate items with commas, and leave off the final comma. JSON does not support comments.
 
-```yaml
-email: you@example.com
-location: Dhaka, Bangladesh
-portrait: /images/portrait.webp
-portraitAlt: Portrait of your name
-portraitDemo: false
-portraitPosition: 50% 35%
-resumePdf: /resume.pdf
-socials:
-  - id: github
-    label: GitHub
-    icon: github
-    showOnResume: true
-    url: https://github.com/your-username
-  - id: linkedin
-    label: LinkedIn
-    icon: linkedin
-    showOnResume: true
-    url: https://www.linkedin.com/in/your-handle/
+```json
+{
+  "email": "you@example.com",
+  "location": "Dhaka, Bangladesh",
+  "portrait": "/images/portrait.webp",
+  "portraitAlt": "Portrait of your name",
+  "portraitDemo": false,
+  "portraitPosition": "50% 35%",
+  "resumePdf": "/resume.pdf",
+  "socials": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "icon": "github",
+      "showOnResume": true,
+      "url": "https://github.com/your-username"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "showOnResume": true,
+      "url": "https://www.linkedin.com/in/your-handle/"
+    }
+  ]
+}
 ```
 
 Merge those fields into the existing profile; this snippet is not the entire file. Local asset paths start with `/`, and external links use `https://`. Put the portrait at `public/images/portrait.webp` and the PDF at `public/resume.pdf`. Empty email and PDF values hide their controls. Empty portraits use the monogram; empty social URLs become non-clickable placeholders only in sample mode. The Contact page does not pretend to submit a form.
 
-The résumé reads the same profile, skills, career entries, projects, and writing as the rest of the site. Customize headings, section order, short summaries, and default selections in `src/data/resume.yaml`. **Print / Save PDF** opens a section-and-entry selector with an A4 preview. It preserves selected content, allows one or two pages, and asks you to trim anything larger. Browser print settings should use A4, 100% scale, and no browser headers/footers. The optional uploaded PDF is a separate file that you maintain yourself.
+The single-column résumé reuses profile, skills, journey, projects and writing. Configure section order, headings and default selections in `src/data/resume.json`. Only add an approved public number to `profile.json` → `phone`. For AI-assisted updates, follow [RESUME_AGENT.md](RESUME_AGENT.md).
+
+**Download Resume** delivers the default A4 PDF generated by Chromium on each production build or on demand during development. **Customize & Print** lets visitors choose sections, entries and details, with A4 and US Letter previews. Browser choices persist locally. Use matching paper, 100% scale and no browser headers or footers. Keep additional pages when the information needs them. The optional uploaded PDF remains a separate file.
 
 ### Remove sample content
 
-The initial portfolio deliberately uses **clearly labeled examples** instead of invented personal credentials. To replace them:
-
-1. Add your real content and set `sample: false` on each real entry (or omit it on new entries).
-2. Set `showSamples` to `false` in `src/data/profile.yaml`.
-3. Replace the sample skill groups or mark your verified groups `sample: false`.
+1. Set `"sample": false` on real entries and skill groups in JSON. In project and blog Markdown frontmatter, use `sample: false`.
+2. Set `"showSamples": false` in `src/data/profile.json`.
 
 That single setting hides all sample projects, articles, skills, and journey entries, including their detail pages. Empty sections have appropriate fallbacks; optional achievement sections disappear. Draft articles and future-dated articles never get published. Samples are excluded from RSS. Search indexing is disabled while sample mode is on or the deployment origin is empty. Configure the origin and turn sample mode off to enable indexing.
 
@@ -83,24 +90,24 @@ The introduction has a broad CSE-graduate starting point. Review all copy before
 
 ### Add a role or degree
 
-Add an entry under `entries:` in `src/data/journey.yaml`:
+Add an object to the `entries` array in `src/data/journey.json`. Use a unique ID and keep it stable so saved résumé selections continue to work.
 
-```yaml
-id: first-engineering-role
-type: experience
-title: Software Engineer
-organization: Your Employer
-start: 2026-01
-description: What you worked on and why it mattered.
-highlights:
-  - A specific, verifiable contribution.
-tags:
-  - TypeScript
-  - Frontend
-sample: false
+```json
+{
+  "id": "first-engineering-role",
+  "type": "experience",
+  "title": "Software Engineer",
+  "organization": "Your Employer",
+  "start": "2026-01",
+  "description": "What you worked on and why it mattered.",
+  "highlights": ["A specific, verifiable contribution."],
+  "tags": ["TypeScript", "Frontend"],
+  "links": [{ "label": "Employer", "url": "https://example.com", "icon": "globe" }],
+  "sample": false
+}
 ```
 
-Use `YYYY-MM` dates. Omit `end` for an ongoing role or add `end: '2026-08'`. Entries sort newest-first. Types are `experience`, `education`, `volunteering`, `research`, `certification`, `award`, and `publication`. Use `links: [{ label: DOI, url: https://your-real-url, icon: publication }]` for one or more labeled resources. The older single `url` field remains compatible. Use `start` as its issue/publication month. New career entries automatically appear in the timeline and résumé; the homepage displays the two newest employment/education milestones.
+Use date strings in `YYYY` or `YYYY-MM` format. Omit `end` for an ongoing role or add `"end": "2026-08"`. Entries sort newest first. Supported types are `experience`, `education`, `volunteering`, `research`, `certification`, `award`, and `publication`. For credentials and publications, use `start` for the issue date when known. Use `links` for labeled resources or omit it when none are available. The older single `url` field remains compatible. New career entries automatically appear in the timeline and résumé.
 
 ### Add a project
 
@@ -177,7 +184,7 @@ Use site-root paths for internal Markdown links: `[About me](/about/)`. The buil
 
 ### Update optional sections
 
-- Add or remove skill groups in `profile.yaml`; each has `category`, `items`, and optional `sample`.
+- Add or remove skill groups in `profile.json`; each has `category`, `items`, and optional `sample`.
 - Add `researchInterests` strings to show the research-interest section on About.
 - Add journey entries of type `certification`, `award`, or `publication` to reveal their sections automatically.
 - Update `description` for the homepage and `bio` for About. The hero uses `name` and `role`; constellation density, motion, and glow settings live in `src/lib/hero-motion.ts`.
@@ -231,7 +238,7 @@ npm run preview -- --host 127.0.0.1
 npm run test:browser
 ```
 
-You can use an existing Chrome installation through `PLAYWRIGHT_CHROME=/absolute/path/to/chrome`. Tests cover desktop/mobile layouts, navigation, themes, project and blog filters, reduced motion, no-JavaScript access, print styles, and 404 recovery. Update fixture expectations if you replace the sample content.
+You can use an existing Chrome installation through `PLAYWRIGHT_CHROME=/absolute/path/to/chrome`. Tests cover desktop/mobile layouts, navigation, themes, project search and blog filters, reduced motion, no-JavaScript access, print styles, and 404 recovery. Update fixture expectations if you replace the sample content.
 
 To test a repository subpath without changing your real configuration:
 
@@ -246,7 +253,7 @@ The test-only override is not needed for deployment. Your production destination
 
 ## Assets and attribution
 
-Orbital artwork, project concept illustrations, favicon geometry, and social-card composition were created for this project. About includes a locally stored Unsplash demo portrait, explicitly labeled as a demo. Replace it in `profile.yaml`; source/license details are in `public/images/ATTRIBUTION.txt`. Social brand paths are from Simple Icons (CC0), with custom LinkedIn geometry.
+Orbital artwork, project concept illustrations, favicon geometry, and social-card composition were created for this project. About includes a locally stored Unsplash demo portrait, explicitly labeled as a demo. Replace it in `profile.json`; source/license details are in `public/images/ATTRIBUTION.txt`. Social brand paths are from Simple Icons (CC0), with custom LinkedIn geometry.
 
 Fonts are served locally from Fontsource packages: **Manrope**, **Newsreader**, and **IBM Plex Mono**, distributed under the SIL Open Font License 1.1. Their license files are included in the corresponding installed packages. Preserve applicable licenses if redistributing font binaries separately. Record sources and usage rights for any photographs or screenshots you add later.
 

@@ -1,9 +1,10 @@
 /** Build one résumé view model from existing portfolio data.
- * Edit resume.yaml for order/defaults, or each source entry's `resume` block
+ * Edit resume.json for order/defaults, or each source entry's `resume` block
  * for shorter wording. No career/project information is copied into templates.
  */
+import deployment from '../../site.config.mjs';
 import { z } from 'zod';
-import resumeText from '../data/resume.yaml?raw';
+import resumeData from '../data/resume.json';
 import {
   readData,
   profile,
@@ -37,7 +38,8 @@ const schema = z.object({
     email: z.boolean(),
     location: z.boolean(),
     socials: z.boolean(),
-    portrait: z.boolean(),
+    phone: z.boolean().default(true),
+    portfolio: z.boolean().default(true),
     descriptions: z.boolean(),
     details: z.boolean(),
     links: z.boolean(),
@@ -48,8 +50,6 @@ const schema = z.object({
         id: z.string().regex(/^[a-z0-9_-]+$/),
         label: z.string(),
         icon: iconSchema,
-        // Placement controls both the website and the measured A4 print columns.
-        placement: z.enum(['full', 'main', 'sidebar']).default('main'),
         source: z.enum([
           'summary',
           'skills',
@@ -74,7 +74,48 @@ const schema = z.object({
       'Résumé section IDs must be unique',
     ),
 });
-export const resumeConfig = readData(resumeText, schema, 'src/data/resume.yaml');
+export const resumeConfig = readData(resumeData, schema, 'src/data/resume.json');
+// Share the same public contacts, choice IDs and defaults with the print controls.
+// Show readable URLs so a paper copy still contains usable professional links.
+const print = resumeConfig.print;
+const portfolio = deployment.origin ? new URL(url('/'), deployment.origin).href : '';
+function displayUrl(href: string) {
+  return href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+}
+export const resumeContacts = [
+  {
+    id: 'email',
+    label: 'Email',
+    text: profile.email,
+    href: `mailto:${profile.email}`,
+    selected: print.email,
+  },
+  {
+    id: 'phone',
+    label: 'Phone',
+    text: profile.phone,
+    href: `tel:${profile.phone.replace(/[^+0-9]/g, '')}`,
+    selected: print.phone,
+  },
+  { id: 'location', label: 'Location', text: profile.location, href: '', selected: print.location },
+  ...profile.socials
+    .filter((item) => item.url && item.showOnResume)
+    .map((item) => ({
+      id: item.id,
+      label: item.label,
+      text: displayUrl(item.url),
+      href: item.url,
+      selected: print.socials,
+    })),
+  {
+    id: 'portfolio',
+    label: 'Portfolio',
+    text: displayUrl(portfolio),
+    href: portfolio,
+    selected: print.portfolio,
+  },
+].filter((contact) => contact.text);
+
 export interface ResumeEntry {
   id: string;
   title: string;
@@ -92,7 +133,6 @@ export interface ResumeSection {
   id: string;
   label: string;
   icon: string;
-  placement: 'full' | 'main' | 'sidebar';
   selected: boolean;
   entries: ResumeEntry[];
 }
@@ -131,14 +171,16 @@ export async function resumeSections(): Promise<ResumeSection[]> {
         ];
         break;
       case 'skills':
-        entries = skills.map((skill) => ({
-          ...blank,
-          id: skill.id,
-          title: skill.category,
-          summary: skill.items.join(' · '),
-          compact: true,
-          sample: skill.sample,
-        }));
+        entries = skills
+          .filter((skill) => skill.items.some((item) => item.trim()))
+          .map((skill) => ({
+            ...blank,
+            id: skill.id,
+            title: skill.category,
+            summary: skill.items.join(', '),
+            compact: true,
+            sample: skill.sample,
+          }));
         break;
       case 'projects':
         entries = projectEntries
@@ -194,29 +236,48 @@ export async function resumeSections(): Promise<ResumeSection[]> {
           .map((entry) => ({
             id: entry.id,
             title: entry.title,
-            subtitle: entry.organization,
+            // Role metadata belongs with the employer even when optional details are off.
+            subtitle:
+              entry.type === 'experience'
+                ? [entry.organization, entry.employmentType, entry.location]
+                    .filter(Boolean)
+                    .join(' · ')
+                : entry.organization,
             date: journeyDate(entry),
             summary: entry.resume.summary ?? entry.description,
             highlights: entry.resume.highlights ?? entry.highlights,
-            details: entry.resume.details ?? journeyDetails(entry),
+            details:
+              entry.resume.details ??
+              journeyDetails({
+                ...entry,
+                grade: undefined,
+                ...(entry.type === 'experience' && {
+                  location: undefined,
+                  employmentType: undefined,
+                }),
+              }),
             links: resourceLinks(entry),
             selected: entry.resume.selected,
             sample: entry.sample,
           }));
     }
+    // Empty summaries and custom rows should never leave an orphan heading.
+    entries = entries.filter(
+      (entry) =>
+        entry.title.trim() || entry.summary.trim() || entry.highlights.length || entry.links.length,
+    );
     // Explicit IDs curate and order a résumé independently of the full website.
     if (section.entryIds.length) {
       const available = new Map(entries.map((entry) => [entry.id, entry]));
       entries = section.entryIds.flatMap((id) => (available.has(id) ? [available.get(id)!] : []));
     }
     if (new Set(entries.map((entry) => entry.id)).size !== entries.length)
-      throw new Error(`resume.yaml: duplicate entry ID in ${section.id}`);
+      throw new Error(`resume.json: duplicate entry ID in ${section.id}`);
     if (entries.length)
       result.push({
         id: section.id,
         label: section.label,
         icon: section.icon,
-        placement: section.placement,
         selected: section.selected,
         entries,
       });

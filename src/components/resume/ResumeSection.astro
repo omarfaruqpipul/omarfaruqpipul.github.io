@@ -1,6 +1,6 @@
 ---
 /** Shared section markup preserves every selection key in the page and PDF.
- * Direct entry children are indivisible blocks used by the print paginator.
+ * The preview keeps short entries together and splits long lists at bullets.
  */
 import { url } from '../../lib/data';
 import { detailKey, type ResumeSection } from '../../lib/resume';
@@ -10,12 +10,7 @@ interface Props {
 const { section } = Astro.props;
 ---
 
-<section
-  class="cv-section"
-  data-placement={section.placement}
-  data-section={section.id}
-  data-choice={`section:${section.id}`}
->
+<section class="cv-section" data-section={section.id} data-choice={`section:${section.id}`}>
   <h2 class="cv-section-title">{section.label}</h2>
   {section.entries.map((entry) => {
     const key = `${section.id}:${entry.id}`;
@@ -47,18 +42,27 @@ const { section } = Astro.props;
             {detail}
           </p>
         ))}
-        {entry.highlights.map((highlight, index) => (
-          <p
-            class="cv-bullet"
-            data-choice={`highlight:${key}:${detailKey(highlight)}:${entry.highlights.slice(0, index).filter((text) => text === highlight).length}`}
-          >
-            {highlight}
-          </p>
-        ))}
+        {entry.highlights.length > 0 && (
+          <ul class="cv-highlights">
+            {entry.highlights.map((highlight, index) => (
+              <li
+                class="cv-bullet"
+                data-choice={`highlight:${key}:${detailKey(highlight)}:${entry.highlights.slice(0, index).filter((text) => text === highlight).length}`}
+              >
+                {highlight}
+              </li>
+            ))}
+          </ul>
+        )}
         {entry.links.map((link) => (
-          <p class="cv-resource" data-choice={`link:${key}:${detailKey(link.label + link.url)}`}>
-            <a href={url(link.url)}>{link.label}</a>
-          </p>
+          <a
+            class="cv-resource"
+            data-choice={`link:${key}:${detailKey(link.label + link.url)}`}
+            href={url(link.url)}
+            aria-label={`${link.label} — ${entry.title || section.label}`}
+          >
+            {link.label}
+          </a>
         ))}
       </article>
     );

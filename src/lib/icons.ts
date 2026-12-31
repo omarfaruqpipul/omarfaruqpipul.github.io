@@ -1,4 +1,4 @@
-/** Central icon catalog: use these names in YAML/Markdown icon fields.
+/** Central icon catalog: use these names in JSON/Markdown icon fields.
  * Add a 24×24 SVG path to customize a section icon. Brands are build-time imports;
  * only rendered SVG paths reach the browser, not the entire icon library.
  */

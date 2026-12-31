@@ -25,7 +25,7 @@ export function journeyDate(item) {
 }
 
 /** Explicit order wins; otherwise use newest start/completion first and put
- * undated entries last. Equal dates preserve the author's YAML ordering.
+ * undated entries last. Equal dates preserve the author's JSON ordering.
  */
 export function compareJourneyDates(a, b) {
   return (

@@ -41,7 +41,7 @@ resume:
   enabled: true
   selected: true
   summary: Built a bus booking application with seat selection, mobile verification, Stripe payments, email tickets, and customer/operator/admin dashboards.
-  details: ['React · Node.js · Express.js · MongoDB']
+  # Omit details to include all project technologies from tags.
   highlights: []
 ---
 

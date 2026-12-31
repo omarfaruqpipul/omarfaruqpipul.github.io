@@ -62,7 +62,7 @@ test('filtering and resizing repack visible project cards without leftover slots
   await page.goto(`${base}/projects/`);
   await project(page, 'MedBuddy').locator('summary').click();
   await expectPacked(page);
-  await page.getByRole('button', { name: 'Java', exact: true }).click();
+  await page.getByRole('searchbox').fill('Java');
   await expect(page.locator('.project-card:visible')).toHaveCount(2);
   await expect
     .poll(() =>
@@ -93,7 +93,6 @@ test('filtering and resizing repack visible project cards without leftover slots
     )
     .toBe(0);
   await page.getByRole('searchbox').fill('');
-  await page.getByRole('button', { name: 'All projects', exact: true }).click();
   await expectPacked(page);
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });

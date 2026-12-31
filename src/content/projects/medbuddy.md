@@ -29,7 +29,7 @@ resume:
   enabled: true
   selected: true
   summary: Academic Android healthcare prototype with individual and hospital onboarding interfaces, donor-related inputs, and an initial Firebase Firestore experiment.
-  details: ['Java · Android SDK · XML · Firebase Firestore']
+  # Omit details to include all project technologies from tags.
   highlights: []
 ---
 

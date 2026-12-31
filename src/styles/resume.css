@@ -1,173 +1,163 @@
-/* RÉSUMÉ CUSTOMIZATION
- * Colors/typography inherit the site. Content/order/default selections live in
- * src/data/resume.yaml. A4 sheet geometry and print sizing are grouped below;
- * change geometry only together with the PDF tests to avoid clipped content.
- */
+/* Content and order live in resume.json. The toolbar uses site styles, while
+ * the document has its own neutral palette and responsive typographic scale. */
 .resume-screen {
-  max-width: 1050px;
-  padding-bottom: 72px;
+  max-width: 880px;
+  padding-bottom: 4rem;
 }
-.resume-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  margin: 48px 0 25px;
-}
-.resume-toolbar .eyebrow {
-  margin-bottom: 9px;
-}
-.resume-toolbar > div > p {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
+.resume-toolbar,
 .resume-toolbar-actions {
   display: flex;
+  gap: 0.75rem;
   flex-wrap: wrap;
-  gap: 12px;
-}
-.resume-editor-note {
-  gap: 12px;
   align-items: center;
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin-bottom: 25px;
 }
-.resume-editor-note svg {
-  color: var(--accent);
-  flex-shrink: 0;
+.resume-toolbar {
+  margin: 2.5rem 0 1.25rem;
+  justify-content: space-between;
+}
+.resume-toolbar .eyebrow {
+  margin: 0;
+}
+.resume-document,
+.resume-sheet {
+  --cv-ink: #111827;
+  --cv-text: #374151;
+  --cv-muted: #4b5563;
+  --cv-line: #d1d5db;
+  background: white;
+  color: var(--cv-text);
+  font:
+    1rem/1.5 Arial,
+    Helvetica,
+    sans-serif;
+  overflow-wrap: anywhere;
+  text-size-adjust: 100%;
 }
 .resume-document {
-  padding: 40px;
+  padding: clamp(1.1rem, 5vw, 3.25rem);
   border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 8px;
 }
-.cv-header {
-  display: flex;
-  gap: 25px;
-  justify-content: space-between;
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 23px;
+@media screen {
+  .resume-screen .resume-document {
+    --cv-name: clamp(1.65rem, 5vw, 2.25rem);
+    --cv-title: 1.15rem;
+    --cv-small: 0.92rem;
+    --section-gap: 1.75rem;
+    --entry-gap: 1.1rem;
+    --detail-gap: 0.35rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  [data-theme='dark'] .resume-document {
+    --cv-ink: #f3f4f6;
+    --cv-text: #d1d5db;
+    --cv-muted: #b7c1cf;
+    --cv-line: #475569;
+    background: var(--surface);
+  }
+}
+.cv-header,
+.cv-section {
+  display: flow-root;
+}
+.cv-header .cv-name,
+.cv-section :is(h2, h3) {
+  line-height: 1.3;
+  color: var(--cv-ink);
+  font-weight: 700;
+  letter-spacing: normal;
 }
 .cv-name {
-  font-size: 2.7rem;
-  line-height: 1.15;
-  letter-spacing: -0.045em;
+  font-size: var(--cv-name);
 }
 .cv-headline {
-  font-size: 0.95rem;
-  color: var(--muted);
-  margin-top: 10px;
+  font-size: var(--cv-title);
+  color: var(--cv-text);
 }
 .cv-contact {
   display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 5px 18px;
-  margin-top: 12px;
-  font-size: 0.82rem;
-  color: var(--accent);
-  overflow-wrap: anywhere;
+  gap: 0.15em 1.1em;
+  font-size: var(--cv-small);
+  margin-top: 0.5em;
+}
+.cv-contact + .cv-contact {
+  margin-top: 0.15em;
+}
+.cv-contact a,
+a.cv-resource {
+  color: var(--cv-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 0.06em;
 }
 .cv-contact a:hover,
-.cv-resource a:hover {
-  text-decoration: underline;
-}
-.cv-portrait {
-  flex-shrink: 0;
-  margin: 0;
-  width: 80px;
-}
-.cv-portrait img {
-  width: 80px;
-  height: 96px;
-  object-fit: cover;
-  border-radius: 4px;
-}
-.cv-portrait figcaption {
-  font-size: 0.7rem;
-  color: var(--muted);
-  text-align: center;
+a.cv-resource:hover {
+  color: var(--cv-ink);
 }
 .cv-section {
-  margin-top: 26px;
+  margin-top: var(--section-gap);
 }
 .cv-section-title {
-  font-size: 0.9rem;
-  font-weight: 750;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--accent);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 8px;
-  margin-bottom: 14px;
+  font-size: var(--cv-title);
+  border-bottom: 1px solid var(--cv-line);
+  padding-bottom: 0.22em;
+  margin-bottom: 0.55em;
+  break-after: avoid;
 }
 .cv-entry + .cv-entry {
-  margin-top: 19px;
+  margin-top: var(--entry-gap);
 }
 .cv-entry-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 18px;
   align-items: baseline;
+  column-gap: 0.8em;
 }
 .cv-entry-heading h3 {
-  font-size: 1rem;
-  letter-spacing: -0.015em;
-  line-height: 1.5;
+  font-size: 1em;
 }
-.cv-date {
-  font-size: 0.75rem;
-  color: var(--muted);
-  flex-shrink: 0;
+.cv-date,
+.cv-example,
+.cv-resource {
+  color: var(--cv-muted);
+  font-size: var(--cv-small);
 }
 .cv-example {
-  display: inline-block;
-  margin-left: 8px;
-  font: 400 0.7rem var(--font-mono);
-  color: var(--subtle);
-  letter-spacing: 0;
+  margin-left: 0.5em;
 }
 .cv-subtitle {
-  font-size: 0.86rem;
-  margin-top: 2px;
-  font-weight: 550;
+  color: var(--cv-muted);
 }
-.cv-summary,
-.cv-detail,
-.cv-bullet,
-.cv-resource {
-  color: var(--muted);
-  font-size: 0.87rem;
-  line-height: 1.65;
-  margin-top: 7px;
-  overflow-wrap: anywhere;
+.cv-entry > :is(.cv-detail, .cv-resource, .cv-highlights),
+.cv-entry-lead + .cv-summary {
+  margin-top: var(--detail-gap);
 }
-.cv-detail {
-  font-size: 0.8rem;
+.cv-highlights {
+  list-style-type: disc;
+  padding-left: 1.2em;
 }
-.cv-bullet {
-  position: relative;
-  padding-left: 15px;
-}
-.cv-bullet::before {
-  content: '•';
-  position: absolute;
-  left: 0;
+.cv-continuation {
+  list-style-type: none;
 }
 .cv-resource {
   display: inline-block;
-  margin-right: 15px;
-  color: var(--accent);
+  max-width: 100%;
+  margin-right: 1em;
 }
 .cv-skill + .cv-skill {
-  margin-top: 12px;
+  margin-top: var(--detail-gap);
 }
-.cv-skill .cv-summary {
-  margin-top: 3px;
+.cv-skill :is(.cv-entry-lead, .cv-entry-heading, h3, .cv-summary) {
+  display: inline;
+}
+.cv-skill h3::after {
+  content: ': ';
 }
 .resume-noscript {
-  padding: 20px;
+  padding: 1rem;
   color: var(--muted);
 }
 
@@ -201,9 +191,6 @@
   padding: 20px 26px;
   border-bottom: 1px solid var(--line);
   flex-shrink: 0;
-}
-.print-dialog-header .eyebrow {
-  margin-bottom: 5px;
 }
 .print-dialog-header h2 {
   font-size: 1.4rem;
@@ -356,210 +343,90 @@
   box-shadow: none;
 }
 
-/* EDIT LAYOUT: 60/40 columns share a 7mm gutter. The source webpage uses
- * the same typography as the PDF; only the webpage stacks on small screens.
- * Keep these units physical so mobile previews and PDFs measure identically.
- */
-.cv-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  column-gap: 7mm;
-  align-items: start;
+.paper-size {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-top: 1rem;
 }
-.cv-column {
-  min-width: 0;
+.paper-size select {
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.3em;
 }
-.cv-full {
-  display: flow-root;
+.print-options {
+  overflow-wrap: anywhere;
 }
-.cv-sidebar .cv-entry-heading {
-  flex-wrap: wrap;
-  gap: 0.5mm 2mm;
+.print-preview {
+  overflow-x: hidden;
+}
+.preview-sheet-frame {
+  overflow: clip;
 }
 
-/* Measurement and print share fixed A4 dimensions. Body text stays 10pt;
- * compact mode adjusts whitespace only, never content or type size.
- */
+/* Preview geometry matches @page. The small height reserve prevents print
+ * rounding from turning a full page into a nearly blank continuation page. */
 #resume-print-output {
   position: fixed;
   left: -30000px;
   top: 0;
-  width: 210mm;
-  pointer-events: none;
   visibility: hidden;
+  pointer-events: none;
 }
 #resume-print-blocked {
   display: none;
 }
 .resume-sheet {
-  --ink: #17243b;
-  --muted: #354156;
-  --subtle: #4c5769;
-  --accent: #244b87;
-  --line: #cbd3dd;
-  position: relative;
-  box-sizing: border-box;
   width: 210mm;
   height: 297mm;
-  padding: 11mm;
-  background: white;
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 10pt;
-  line-height: 1.3;
+  padding: 0.7in;
+  color-scheme: light;
+}
+.resume-sheet[data-paper='Letter'] {
+  width: 8.5in;
+  height: 11in;
 }
 .resume-sheet-content {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+  height: calc(100% - 4px);
+  display: flow-root;
 }
-.resume-sheet-content > .cv-header,
-.resume-sheet-content > .cv-running-header,
-.resume-sheet-content > .cv-full {
-  flex-shrink: 0;
-}
-.resume-sheet-content > .cv-columns {
-  flex: 1;
-  min-height: 0;
-  align-items: stretch;
-}
-.resume-sheet .cv-column {
-  min-height: 0;
-}
-:is(.resume-sheet, .resume-document) .cv-header {
-  padding-bottom: 2.5mm;
-  gap: 4mm;
-}
-:is(.resume-sheet, .resume-document) .cv-header .eyebrow {
-  display: none;
-}
-:is(.resume-sheet, .resume-document) .cv-name {
-  font-size: 23pt;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-:is(.resume-sheet, .resume-document) .cv-headline {
-  font-size: 10pt;
-  margin-top: 1.5mm;
-}
-:is(.resume-sheet, .resume-document) .cv-contact {
-  font-size: 9pt;
-  margin-top: 1.5mm;
-  gap: 1mm 4mm;
-}
-:is(.resume-sheet, .resume-document) .cv-portrait {
-  width: 18mm;
-}
-:is(.resume-sheet, .resume-document) .cv-portrait img {
-  width: 18mm;
-  height: 22mm;
-}
-:is(.resume-sheet, .resume-document) .cv-portrait figcaption {
-  font-size: 8pt;
-}
-:is(.resume-sheet, .resume-document) .cv-section {
-  margin-top: 3mm;
-}
-:is(.resume-sheet, .resume-document) .cv-section-title {
-  font-size: 10pt;
-  line-height: 1.25;
-  padding-bottom: 1mm;
-  margin: 0 0 1.5mm;
-  letter-spacing: 0.06em;
-}
-:is(.resume-sheet, .resume-document) .cv-entry + .cv-entry {
-  margin-top: 2mm;
-}
-:is(.resume-sheet, .resume-document) .cv-entry-heading {
-  gap: 0.5mm 2mm;
-}
-:is(.resume-sheet, .resume-document) .cv-entry-heading h3 {
-  font-size: 10pt;
-  line-height: 1.3;
-}
-:is(.resume-sheet, .resume-document) .cv-date {
-  font-size: 8.5pt;
-}
-:is(.resume-sheet, .resume-document) .cv-example {
-  font-size: 8pt;
-  margin-left: 2mm;
-}
-:is(.resume-sheet, .resume-document) .cv-subtitle {
-  font-size: 9.5pt;
-  line-height: 1.3;
-  margin-top: 0.4mm;
-}
-:is(.resume-sheet, .resume-document) :is(.cv-summary, .cv-detail, .cv-bullet, .cv-resource) {
-  font-size: 10pt;
-  line-height: 1.3;
-  margin-top: 0.7mm;
-}
-:is(.resume-sheet, .resume-document) .cv-resource {
-  font-size: 8.5pt;
-  margin-right: 2.5mm;
-}
-:is(.resume-sheet, .resume-document) .cv-bullet {
-  padding-left: 3mm;
-}
-.resume-sheet .cv-running-header {
-  font-size: 9pt;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 2mm;
-  margin: 0 0 2mm;
-}
-.resume-sheet .sheet-footer {
-  position: absolute;
-  bottom: 5mm;
-  right: 11mm;
-  font-size: 8pt;
-  color: var(--muted);
-}
-:is(.resume-sheet, .resume-document).density-compact .cv-section {
-  margin-top: 2mm;
-}
-:is(.resume-sheet, .resume-document).density-compact .cv-section-title {
-  margin-bottom: 1mm;
-}
-:is(.resume-sheet, .resume-document).density-compact .cv-entry + .cv-entry {
-  margin-top: 1.5mm;
-}
-:is(.resume-sheet, .resume-document).density-compact :is(.cv-summary, .cv-detail, .cv-bullet) {
-  margin-top: 0.5mm;
-}
-/* Overflow stays visible for diagnosis, but printing is disabled. Never clip it. */
-.resume-sheet.sheet-overflow {
-  outline: 2px solid #b64222;
+.resume-sheet-content > .cv-section:first-child {
+  margin-top: 0;
 }
 
+/* Both measured sheets and the no-script fallback use the same print type. */
+.resume-sheet,
+.resume-document {
+  --cv-name: 22pt;
+  --cv-title: 12pt;
+  --cv-small: 10pt;
+  --section-gap: 15pt;
+  --entry-gap: 10pt;
+  --detail-gap: 2pt;
+  font-size: 10.5pt;
+  line-height: 1.35;
+}
 @media screen and (max-width: 800px) {
-  .resume-document .cv-columns {
-    display: block;
-  }
-  .resume-toolbar {
-    align-items: start;
-    flex-direction: column;
-    margin-top: 32px;
-  }
-  .resume-document {
-    padding: 28px;
-  }
-  .cv-entry-heading {
-    flex-wrap: wrap;
-    gap: 3px 10px;
-  }
   .print-dialog-body {
     grid-template-columns: 270px minmax(0, 1fr);
   }
-  .print-options {
-    padding: 15px;
-  }
+  .print-options,
   .print-preview {
     padding: 15px;
   }
 }
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 640px) {
+  .resume-toolbar {
+    margin-top: 1.5rem;
+  }
+  .resume-toolbar-actions,
+  .resume-toolbar-actions .button {
+    width: 100%;
+  }
   #resume-print-dialog {
     width: 100vw;
     height: 100dvh;
@@ -581,7 +448,7 @@
     border-right: 0;
   }
   .print-preview {
-    overflow: visible;
+    overflow: clip;
   }
   .print-dialog-footer {
     flex-wrap: wrap;
@@ -591,93 +458,82 @@
   #print-selected {
     width: 100%;
   }
-  .cv-name {
-    font-size: 2.2rem;
-  }
-  .resume-document {
-    padding: 24px;
-  }
-  .cv-header {
-    flex-wrap: wrap;
-  }
-  /* The measured sheets keep desktop typography even on a narrow device. */
-  .resume-sheet .cv-header {
-    flex-wrap: nowrap;
-  }
-  .resume-sheet .cv-main .cv-entry-heading {
-    flex-wrap: nowrap;
+}
+@media screen and (max-height: 480px) {
+  #resume-print-dialog[open] {
+    display: block;
+    overflow: auto;
   }
 }
 
+@page {
+  size: A4;
+  margin: 0.7in;
+}
+@page letterResume {
+  size: Letter;
+  margin: 0.7in;
+}
 @media print {
-  .js .js-only,
-  .skip-link {
-    display: none !important;
-  }
-  @page {
-    size: A4;
-    margin: 0;
-  }
   html,
-  body {
+  body,
+  main,
+  .resume-screen,
+  .resume-document {
+    display: block !important;
+    width: auto !important;
+    max-width: none;
     margin: 0 !important;
+    border: 0;
     padding: 0 !important;
     background: white !important;
+    color-scheme: light;
   }
   .site-header,
   .site-footer,
+  .skip-link,
   .resume-toolbar,
-  .resume-editor-note,
   .resume-noscript,
-  #resume-print-dialog {
-    display: none !important;
-  }
+  #resume-print-dialog,
+  .js .js-only,
   body.resume-printing .resume-screen {
     display: none !important;
   }
   body.resume-printing #resume-print-output {
-    display: block !important;
     position: static;
     visibility: visible;
-    width: 210mm;
+    pointer-events: auto;
   }
-  .resume-sheet {
-    break-after: page;
+  #resume-print-output[data-paper='Letter'] {
+    page: letterResume;
+  }
+  /* @page supplies the physical margins. Allow native line wrapping for
+   * browser settings or fonts that differ from the measured preview. */
+  body.resume-printing :is(.resume-sheet, .resume-sheet-content) {
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+  .resume-sheet + .resume-sheet {
+    break-before: page;
+  }
+  .cv-header,
+  .cv-entry,
+  .cv-highlights li {
     break-inside: avoid;
-    margin: 0;
-    box-shadow: none;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
   }
-  .resume-sheet:last-child {
-    break-after: auto;
+  .cv-entry-lead {
+    break-after: avoid;
+  }
+  .cv-summary,
+  .cv-detail {
+    orphans: 2;
+    widows: 2;
   }
   body.resume-print-invalid #resume-print-output {
-    display: none !important;
+    display: none;
   }
   body.resume-print-invalid #resume-print-blocked {
     display: block;
-    padding: 20mm;
-    font: 12pt sans-serif;
-  }
-  /* No-JS fallback prints the full source; the controlled two-page workflow
-   * requires the dialog. This never silently removes source information. */
-  body:not(.resume-printing) .resume-screen {
-    width: 210mm;
-    max-width: none;
-    margin: 0;
-    padding: 11mm;
-  }
-  body:not(.resume-printing) .resume-document {
-    border: 0;
-    padding: 0;
-    background: white;
-    --ink: #17243b;
-    --muted: #354156;
-    --accent: #244b87;
-    --line: #cbd3dd;
-  }
-  body:not(.resume-printing) .cv-entry {
-    break-inside: avoid;
   }
 }

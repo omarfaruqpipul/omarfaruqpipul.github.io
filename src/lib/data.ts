@@ -1,11 +1,10 @@
-/** Server/build-only content gateway. Edit the commented files in src/data/.
- * Raw YAML imports allow live reload without shipping the YAML parser to clients.
+/** Server/build-only content gateway. Edit the JSON files in src/data/.
+ * Astro reloads JSON imports on edits. Zod strips the _help notes before rendering.
  * Every page uses these validated objects so information stays synchronized.
  */
 import { z } from 'zod';
-import { parse } from 'yaml';
-import profileText from '../data/profile.yaml?raw';
-import journeyText from '../data/journey.yaml?raw';
+import profileData from '../data/profile.json';
+import journeyData from '../data/journey.json';
 import { getCollection } from 'astro:content';
 import { withBase } from './urls.mjs';
 import { isPublished } from './publishing.mjs';
@@ -35,6 +34,8 @@ const profileSchema = z.object({
   description: z.string(),
   bio: z.array(z.string()),
   email: z.union([z.literal(''), z.email()]),
+  // Only enter a number approved for public display in the résumé.
+  phone: z.string().trim().default(''),
   location: z.string(),
   portrait: localAsset,
   resumePdf: localAsset,
@@ -141,18 +142,18 @@ const journeySchema = z.object({
 });
 /** Attach the filename to validation errors so the right edit location is obvious. */
 export function readData<T extends z.ZodType>(
-  text: string,
+  data: unknown,
   schema: T,
   filename: string,
 ): z.infer<T> {
   try {
-    return schema.parse(parse(text));
+    return schema.parse(data);
   } catch (error) {
     throw new Error(`${filename}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
-export const profile = readData(profileText, profileSchema, 'src/data/profile.yaml');
-export const journeyConfig = readData(journeyText, journeySchema, 'src/data/journey.yaml');
+export const profile = readData(profileData, profileSchema, 'src/data/profile.json');
+export const journeyConfig = readData(journeyData, journeySchema, 'src/data/journey.json');
 export const journey = journeyConfig.entries
   .filter((item) => profile.showSamples || !item.sample)
   .sort(compareJourneyDates);

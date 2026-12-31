@@ -1,0 +1,367 @@
+{
+  "_help": {
+    "editing": "Edit the fields below _help. Use double quotes for keys and text, omit trailing commas, and keep published IDs stable. Use \"\" for empty text and [] for empty lists.",
+    "page": "Edit the title, eyebrow and introduction for the Journey page.",
+    "sections": "List sections in display order. Choose timeline or cards for layout, and set enabled to false to hide a section. Empty sections disappear automatically. The description and links are optional.",
+    "types": "Choose one or more entry types per section from experience, education, volunteering, research, publication, certification and award.",
+    "entries": "Each entry needs a unique id, type, title, organization and description. The id connects to saved print choices. Set sample to true for demo content.",
+    "dates": "Use strings like \"2024\" or \"2024-06\". A start without an end means Present for work, education, research or volunteering. Use end alone for a completion year. Omit both for unknown dates. Do not infer certificate dates from filenames.",
+    "order": "Entries appear newest first, followed by undated entries. Set a numeric order to override sorting.",
+    "links": "Add objects with label, url, icon and optional primary set to true for section or entry buttons. Public documents use /documents/ paths. Set links to [] to remove buttons.",
+    "details": "Add objects with label, value and an optional url for additional information.",
+    "resume": "Set resume.enabled for availability and resume.selected for default printing. Override summary, highlights or details inside resume to customize the résumé alone. Set details to [] there to omit long metadata.",
+    "documents": "The current entries draw on the CV, academic records, letters and certificates. Keep academic records, recommendation letters, employee ID, CV and project report private."
+  },
+  "page": {
+    "eyebrow": "",
+    "title": "Journey",
+    "description": ""
+  },
+  "sections": [
+    {
+      "id": "timeline",
+      "label": "Experience & Education",
+      "eyebrow": "",
+      "icon": "briefcase",
+      "types": ["experience", "education", "volunteering"],
+      "layout": "timeline",
+      "enabled": true,
+      "description": "",
+      "links": [
+        {
+          "label": "View résumé",
+          "url": "/resume/",
+          "icon": "file"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "Research",
+      "eyebrow": "",
+      "icon": "research",
+      "types": ["research"],
+      "layout": "cards",
+      "enabled": true,
+      "description": "",
+      "links": []
+    },
+    {
+      "id": "publications",
+      "label": "Publications",
+      "eyebrow": "",
+      "icon": "publication",
+      "types": ["publication"],
+      "layout": "cards",
+      "enabled": true,
+      "description": "",
+      "links": []
+    },
+    {
+      "id": "certifications",
+      "label": "Training & Certifications",
+      "eyebrow": "",
+      "icon": "certificate",
+      "types": ["certification"],
+      "layout": "cards",
+      "enabled": true,
+      "description": "",
+      "links": []
+    },
+    {
+      "id": "awards",
+      "label": "Achievements & Competitions",
+      "eyebrow": "",
+      "icon": "award",
+      "types": ["award"],
+      "layout": "cards",
+      "enabled": true,
+      "description": "",
+      "links": []
+    }
+  ],
+  "entries": [
+    {
+      "id": "technext-support",
+      "type": "experience",
+      "title": "Technical Support Engineer",
+      "organization": "ThemeWagon, Technext Limited",
+      "start": "2025-03",
+      "description": "Supporting customers using ThemeWagon’s premium dashboards through troubleshooting, code fixes, and customization guidance.",
+      "location": "Bangladesh",
+      "tags": ["Technical support", "Debugging", "Dashboard customization"],
+      "highlights": [
+        "Investigate reported issues, debug template code, and implement fixes.",
+        "Explain solutions and guide customers in customizing dashboards for their projects.",
+        "Help maintain the ThemeWagon website through troubleshooting and updates."
+      ],
+      "resume": {
+        "summary": "",
+        "details": []
+      }
+    },
+    {
+      "id": "cse-degree",
+      "type": "education",
+      "title": "B.Sc. (Honours) in Computer Science and Engineering",
+      "organization": "Leading University",
+      "start": "2020-02",
+      "end": "2024-06",
+      "description": "Completed a 152-credit undergraduate degree spanning software development, computer systems, mathematics, and practical computing.",
+      "location": "Sylhet, Bangladesh",
+      "coursework": [
+        "Object-oriented programming and Java",
+        "Data structures and algorithms",
+        "Software engineering",
+        "Database management systems",
+        "Web technologies",
+        "Operating systems",
+        "Computer networks",
+        "Computer security and cryptography",
+        "Artificial intelligence and machine learning",
+        "Linear algebra and probability"
+      ],
+      "highlights": [],
+      "details": [
+        {
+          "label": "Undergraduate project",
+          "value": "BD BUS — bus ticket booking application"
+        },
+        {
+          "label": "Credit hours",
+          "value": "152"
+        },
+        {
+          "label": "Study period",
+          "value": "9 February 2020 – 7 June 2024"
+        }
+      ],
+      "links": [
+        {
+          "label": "View BD BUS project",
+          "url": "/projects/bd-bus/",
+          "icon": "project"
+        }
+      ],
+      "resume": {
+        "summary": "152-credit undergraduate degree.",
+        "highlights": [],
+        "details": []
+      }
+    },
+    {
+      "id": "hsc-science",
+      "type": "education",
+      "title": "Higher Secondary School Certificate — Science",
+      "organization": "Brindaban Govt. College",
+      "start": "2016-06",
+      "end": "2019-07",
+      "description": "Higher secondary studies in the Science group under the Board of Intermediate and Secondary Education, Sylhet.",
+      "location": "Habiganj, Bangladesh",
+      "coursework": [
+        "Physics",
+        "Chemistry",
+        "Biology",
+        "Higher Mathematics",
+        "ICT",
+        "Bengali",
+        "English"
+      ],
+      "resume": {
+        "selected": true,
+        "summary": "",
+        "details": [],
+        "highlights": []
+      },
+      "highlights": []
+    },
+    {
+      "id": "ssc-science",
+      "type": "education",
+      "title": "Secondary School Certificate — Science",
+      "organization": "Govt. High School, Habiganj",
+      "end": "2016",
+      "description": "Completed secondary education in the Science group under the Board of Intermediate and Secondary Education, Sylhet.",
+      "location": "Habiganj, Bangladesh",
+      "resume": {
+        "selected": true,
+        "summary": "",
+        "details": [],
+        "highlights": []
+      },
+      "highlights": []
+    },
+    {
+      "id": "programming-hero-web",
+      "type": "certification",
+      "title": "Complete Web Development",
+      "organization": "Programming Hero",
+      "description": "Completed the Complete Web Development course as part of Batch 5.",
+      "credentialId": "WEB5-0329",
+      "tags": ["Web development"],
+      "details": [
+        {
+          "label": "Batch",
+          "value": "5"
+        },
+        {
+          "label": "Certificate name",
+          "value": "Md Omar Faruq Pipul"
+        }
+      ],
+      "links": [
+        {
+          "label": "View certificate",
+          "url": "/documents/certificates/programming-hero-web-development.pdf",
+          "icon": "certificate",
+          "primary": true
+        }
+      ],
+      "resume": {
+        "summary": "Batch 5 · Credential WEB5-0329",
+        "details": [],
+        "highlights": []
+      }
+    },
+    {
+      "id": "bdren-cybersafe",
+      "type": "certification",
+      "title": "CyberSAFE — Securing Assets For the End user",
+      "organization": "BdREN & Daffodil International University",
+      "description": "Participated in a four-day CyberSAFE course under Developing Advanced Security Professionals in Bangladesh (DASPiB).",
+      "tags": ["Cybersecurity"],
+      "details": [
+        {
+          "label": "Duration",
+          "value": "4 days"
+        },
+        {
+          "label": "Program",
+          "value": "Developing Advanced Security Professionals in Bangladesh (DASPiB)"
+        },
+        {
+          "label": "Certificate name",
+          "value": "Md Omar Faruq Pipul"
+        }
+      ],
+      "links": [
+        {
+          "label": "View certificate",
+          "url": "/documents/certificates/bdren-cybersafe.pdf",
+          "icon": "certificate",
+          "primary": true
+        }
+      ],
+      "resume": {
+        "summary": "Four-day CyberSAFE training under DASPiB.",
+        "details": [],
+        "highlights": []
+      }
+    },
+    {
+      "id": "facebook-hacker-cup-2021",
+      "type": "award",
+      "title": "Facebook Hacker Cup 2021 — Round 1",
+      "organization": "Facebook",
+      "start": "2021",
+      "description": "Advanced to Round 1 of the 2021 Facebook Hacker Cup, competing as utsho_.",
+      "tags": ["Competitive programming"],
+      "details": [
+        {
+          "label": "Round 1 rank",
+          "value": "9,028th"
+        },
+        {
+          "label": "Certificate name",
+          "value": "Md Omar Faruq Pipul (utsho_)"
+        }
+      ],
+      "links": [
+        {
+          "label": "View Round 1 certificate",
+          "url": "/documents/certificates/facebook-hacker-cup-2021-round-1.pdf",
+          "icon": "certificate",
+          "primary": true
+        },
+        {
+          "label": "View qualification certificate",
+          "url": "/documents/certificates/facebook-hacker-cup-2021-qualification.pdf",
+          "icon": "certificate",
+          "primary": true
+        }
+      ],
+      "resume": {
+        "summary": "Advanced to Round 1 · Rank 9,028.",
+        "details": [],
+        "highlights": []
+      }
+    },
+    {
+      "id": "google-kick-start-2021",
+      "type": "award",
+      "title": "Google Kick Start 2021 — Round F",
+      "organization": "Google",
+      "start": "2021",
+      "description": "Participated in Round F of Google Kick Start 2021 as utsho_, placing 6,304th.",
+      "tags": ["Competitive programming"],
+      "details": [
+        {
+          "label": "Round F rank",
+          "value": "6,304th"
+        },
+        {
+          "label": "Certificate name",
+          "value": "Md Omar Faruq Pipul"
+        }
+      ],
+      "links": [
+        {
+          "label": "View certificate",
+          "url": "/documents/certificates/google-kick-start-2021.pdf",
+          "icon": "certificate",
+          "primary": true
+        }
+      ],
+      "resume": {
+        "summary": "Round F · Rank 6,304.",
+        "details": [],
+        "highlights": []
+      }
+    },
+    {
+      "id": "byte-capsule-batch-topper",
+      "type": "award",
+      "title": "Batch Topper — Cybersecurity Training",
+      "organization": "Byte Capsule",
+      "description": "Recognized as the batch topper in Batch 04 of a six-month self-learning cybersecurity training program.",
+      "tags": ["Cybersecurity", "Training recognition"],
+      "details": [
+        {
+          "label": "Batch",
+          "value": "04"
+        },
+        {
+          "label": "Duration",
+          "value": "6 months"
+        },
+        {
+          "label": "Certificate name",
+          "value": "Md Omar Faruq Pipul"
+        }
+      ],
+      "links": [
+        {
+          "label": "View certificate",
+          "url": "/documents/certificates/byte-capsule-batch-topper.pdf",
+          "icon": "certificate",
+          "primary": true
+        }
+      ],
+      "resume": {
+        "summary": "Batch 04 topper · Six-month cybersecurity training.",
+        "details": [],
+        "highlights": []
+      }
+    }
+  ]
+}

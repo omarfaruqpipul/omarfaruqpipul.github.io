@@ -8,13 +8,12 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import FilterBar from '../../components/FilterBar.astro';
 import { projects } from '../../lib/data';
 const items = await projects();
-const tags = [...new Set(items.flatMap((item) => item.data.tags))];
 ---
 
 <Base title="Projects" description="Software projects and implementation details.">
   <div class="shell section-bottom">
     <PageIntro title="Projects" />
-    {items.length > 0 && <FilterBar tags={tags} kind="projects" />}
+    {items.length > 0 && <FilterBar kind="projects" />}
     <div class="project-grid all-projects">
       {items.map((project) => (
         <ProjectCard project={project} />
@@ -22,7 +21,7 @@ const tags = [...new Set(items.flatMap((item) => item.data.tags))];
     </div>
     <div class="empty-state" id="filter-empty" hidden={items.length > 0}>
       <h2>{items.length ? 'No projects found.' : 'No projects published yet.'}</h2>
-      {items.length > 0 && <p>Try a different search or choose another tag.</p>}
+      {items.length > 0 && <p>Try a different project name or technology.</p>}
     </div>
   </div>
 </Base>

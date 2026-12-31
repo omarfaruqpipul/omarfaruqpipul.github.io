@@ -3,6 +3,8 @@
  * page bounds must survive, while deselected information must be absent.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import deployment from '../../site.config.mjs';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 const base = process.env.PORTFOLIO_TEST_BASE || '';
 
@@ -11,7 +13,7 @@ async function openBuilder(page: Page) {
   await page.locator('#open-print-dialog').click();
   await expect(page.locator('#print-status')).not.toHaveText('Preparing your résumé…');
 }
-async function pdfContent(page: Page) {
+async function pdfContent(page: Page, letter = false) {
   await page
     .locator('#resume-print-dialog')
     .evaluate((element: HTMLDialogElement) => element.close());
@@ -20,6 +22,10 @@ async function pdfContent(page: Page) {
     printBackground: true,
     displayHeaderFooter: false,
   });
+  return parsePdf(buffer, letter);
+}
+
+async function parsePdf(buffer: Buffer, letter = false) {
   const task = getDocument({ data: new Uint8Array(buffer), useSystemFonts: true });
   const pdf = await task.promise;
   let text = '';
@@ -28,17 +34,22 @@ async function pdfContent(page: Page) {
     const sheet = await pdf.getPage(number);
     const content = await sheet.getTextContent();
     const viewport = sheet.getViewport({ scale: 1 });
-    expect(viewport.width).toBeCloseTo(595.28, 0);
-    expect(viewport.height).toBeCloseTo(841.89, 0);
+    expect(viewport.width).toBeCloseTo(letter ? 612 : 595.28, 0);
+    expect(viewport.height).toBeCloseTo(letter ? 792 : 841.89, 0);
+    expect(content.items.some((item) => 'str' in item && item.str.trim())).toBe(true);
+    let previous = viewport.height;
     for (const item of content.items)
       if ('str' in item) {
         text += item.str + ' ';
         // PDF uses bottom-up coordinates. No content may escape the page bounds.
         if (item.str.trim()) {
-          expect(item.transform[5]).toBeGreaterThanOrEqual(0);
-          expect(item.transform[5]).toBeLessThanOrEqual(viewport.height);
-          expect(item.transform[4]).toBeGreaterThanOrEqual(0);
-          expect(item.transform[4] + item.width).toBeLessThanOrEqual(viewport.width + 1);
+          expect(item.transform[5]).toBeGreaterThanOrEqual(36);
+          expect(item.transform[5]).toBeLessThanOrEqual(viewport.height - 36);
+          expect(item.transform[4]).toBeGreaterThanOrEqual(36);
+          expect(item.transform[4] + item.width).toBeLessThanOrEqual(viewport.width - 36);
+          // Baselines must progress monotonically down each single-column sheet.
+          expect(item.transform[5]).toBeLessThanOrEqual(previous + 2);
+          previous = item.transform[5];
         }
       }
     for (const annotation of await sheet.getAnnotations())
@@ -49,11 +60,11 @@ async function pdfContent(page: Page) {
   return { pages, text: text.replace(/\s+/g, ' '), urls };
 }
 
-test('all default entries fit one actual A4 page with verified content and links', async ({
+test('default A4 preview matches the two-page PDF with verified content and links', async ({
   page,
 }) => {
   await openBuilder(page);
-  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '1');
+  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '2');
   const previewPages = Number(
     await page.locator('#resume-print-output').getAttribute('data-pages'),
   );
@@ -104,9 +115,7 @@ test('section, entry, and individual detail selections produce a faithful one-pa
   expect(pdf.text).not.toContain('Sylhet');
 });
 
-test('over-limit selections preserve content and require trimming; oversized paragraphs are reported', async ({
-  page,
-}) => {
+test('large selections and oversized paragraphs continue without truncation', async ({ page }) => {
   await openBuilder(page);
   await page.evaluate(() => {
     const entry = document.querySelector('[data-resume-source] [data-entry="technext-support"]')!;
@@ -117,8 +126,11 @@ test('over-limit selections preserve content and require trimming; oversized par
     }
   });
   await page.getByRole('button', { name: 'Reset defaults' }).click();
-  await expect(page.locator('#print-selected')).toBeDisabled();
-  await expect(page.locator('#print-status')).toContainText('fit within two pages');
+  await expect(page.locator('#print-selected')).toBeEnabled();
+  const expanded = await pdfContent(page);
+  expect(expanded.pages).toBeGreaterThan(2);
+  expect(expanded.text).toContain('Overflow fixture 23');
+  expect(expanded.text).toContain('English');
   await expect(page.locator('#resume-print-output')).toContainText('Overflow fixture 23');
   await page.reload();
   await page.locator('#open-print-dialog').click();
@@ -127,8 +139,10 @@ test('over-limit selections preserve content and require trimming; oversized par
       'Oversized paragraph. '.repeat(700);
   });
   await page.getByRole('button', { name: 'Reset defaults' }).click();
-  await expect(page.locator('#print-status')).toContainText('oversized block');
-  await expect(page.locator('#print-selected')).toBeDisabled();
+  await expect(page.locator('#print-selected')).toBeEnabled();
+  const long = await pdfContent(page);
+  expect(long.text.match(/Oversized paragraph\./g)).toHaveLength(700);
+  expect(long.text).toContain('English');
 });
 
 test('preferences persist, reset works, and Escape restores focus', async ({ page }) => {
@@ -173,28 +187,30 @@ test('dialog survives unavailable storage and a canceled native print', async ({
 });
 
 /** Compare every selected text block and URL with the actual PDF, not only a
- * few headings. Column bounds also catch overlaps that page counts cannot.
+ * few headings. Measure each sheet before printing to catch overflow.
  */
-test('Select all including portrait retains every detail and link on one page', async ({
+test('Select all retains every detail and link in reading order without a portrait', async ({
   page,
 }) => {
   await openBuilder(page);
   await page.getByRole('button', { name: 'Select all', exact: true }).click();
-  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '1');
-  await expect(page.locator('#resume-print-output .cv-portrait')).toBeAttached();
+  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '2');
+  await expect(
+    page.locator('#resume-print-output img, [data-selection="contact:portrait"]'),
+  ).toHaveCount(0);
   const expected = await page.locator('#resume-print-output').evaluate((root) => ({
     text: [
       ...root.querySelectorAll(
-        '.cv-name, .cv-headline, .cv-contact > *, h3, .cv-date, .cv-subtitle, .cv-summary, .cv-detail, .cv-bullet, .cv-resource',
+        '.cv-name, .cv-headline, .cv-contact > *, h2, h3, .cv-date, .cv-subtitle, .cv-summary, .cv-detail, .cv-bullet, .cv-resource',
       ),
     ].map((el) => el.textContent!.replace(/\s+/g, '')),
     urls: [...root.querySelectorAll('a')].map((el) => el.href),
   }));
   expect(
-    await page.locator('#resume-print-output .cv-column').evaluateAll((columns) =>
-      columns.every((column) => {
-        const bounds = column.getBoundingClientRect();
-        return [...column.querySelectorAll('.cv-entry, .cv-section-title')].every((el) => {
+    await page.locator('#resume-print-output .resume-sheet-content').evaluateAll((sheets) =>
+      sheets.every((sheet) => {
+        const bounds = sheet.getBoundingClientRect();
+        return [...sheet.querySelectorAll('.cv-entry, .cv-section-title')].every((el) => {
           const box = el.getBoundingClientRect();
           return (
             box.left >= bounds.left - 1 &&
@@ -206,12 +222,16 @@ test('Select all including portrait retains every detail and link on one page', 
     ),
   ).toBe(true);
   const pdf = await pdfContent(page);
-  expect(pdf.pages).toBe(1);
-  for (const text of expected.text) expect(pdf.text.replace(/\s+/g, '')).toContain(text);
+  expect(pdf.pages).toBe(2);
+  let remaining = pdf.text.replace(/\s+/g, '');
+  for (const text of expected.text) {
+    expect(remaining).toContain(text);
+    remaining = remaining.slice(remaining.indexOf(text) + text.length);
+  }
   for (const url of expected.urls) expect(pdf.urls).toContain(url);
 });
 
-test('future additions continue both columns onto a readable second page', async ({ page }) => {
+test('future entries flow across as many sheets as needed', async ({ page }) => {
   await openBuilder(page);
   await page.evaluate(() => {
     for (const id of ['technext-support', 'cse-degree']) {
@@ -224,23 +244,23 @@ test('future additions continue both columns onto a readable second page', async
     }
   });
   await page.getByRole('button', { name: 'Reset defaults' }).click();
-  await expect(page.locator('#resume-print-output')).toHaveAttribute('data-pages', '2');
+  const count = Number(await page.locator('#resume-print-output').getAttribute('data-pages'));
   await expect(page.locator('#print-selected')).toBeEnabled();
   const pdf = await pdfContent(page);
-  expect(pdf.pages).toBe(2);
+  expect(pdf.pages).toBe(count);
   for (const id of ['technext-support', 'cse-degree']) {
     for (let i = 0; i < 3; i++) expect(pdf.text).toContain(`Future ${id} ${i}`);
   }
   expect(pdf.text).toContain('English');
 });
 
-test('no-JavaScript print includes the complete résumé on one A4 page', async ({ browser }) => {
+test('no-JavaScript print includes the complete résumé with safe margins', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(`${process.env.TEST_URL || 'http://127.0.0.1:4321'}${base}/resume/`);
   await page.evaluate(() => document.fonts.ready);
   const pdf = await pdfContent(page);
-  expect(pdf.pages).toBe(1);
+  expect(pdf.pages).toBe(2);
   for (const text of [
     'BD BUS',
     'Brindaban',
@@ -253,20 +273,91 @@ test('no-JavaScript print includes the complete résumé on one A4 page', async 
   await context.close();
 });
 
-test('screen columns stack on mobile and remain legible in both themes', async ({
+test('responsive résumé stays single-column, keyboard accessible and legible in both themes', async ({
   page,
-  isMobile,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${base}/resume/`);
-  const columns = page.locator('[data-resume-source] .cv-columns');
-  await expect(columns).toHaveCSS('display', isMobile ? 'block' : 'grid');
-  for (const theme of ['light', 'dark']) {
-    await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-    await expect(
-      page.locator('[data-resume-source] [data-entry="spoken-languages"]'),
-    ).toBeVisible();
+  const doc = page.locator('[data-resume-source]');
+  await expect(doc.locator('img, table, aside')).toHaveCount(0);
+  await expect(doc.locator('ul li')).toHaveCount(3);
+  await expect(doc.getByRole('heading', { level: 2 })).toHaveText([
+    'Professional Summary',
+    'Work Experience',
+    'Projects',
+    'Education',
+    'Technical Skills',
+    'Certifications',
+    'Awards and Achievements',
+    'Languages',
+  ]);
+  for (const width of [320, 768, 1024, 1600]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      expect(
+        await doc.evaluate((root) => {
+          const header = root.querySelector('header')!.getBoundingClientRect();
+          let bottom = header.bottom;
+          return [...root.querySelectorAll('section')].every((el) => {
+            const box = el.getBoundingClientRect();
+            const stacked =
+              box.top >= bottom && box.width === header.width && box.left === header.left;
+            bottom = box.bottom;
+            return stacked && el.scrollWidth <= el.clientWidth;
+          });
+        }),
+      ).toBe(true);
+    }
   }
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  await page.setViewportSize({ width: 640, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#open-print-dialog').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#open-print-dialog')).toBeFocused();
+});
+
+test('US Letter persists and reset returns to A4', async ({ page }) => {
+  await openBuilder(page);
+  await page.getByLabel('Paper size').selectOption('Letter');
+  await expect(page.locator('[data-preview-count]')).toContainText('US Letter');
+  const pdf = await pdfContent(page, true);
+  expect(pdf.pages).toBe(2);
+  expect(pdf.text).toContain('Languages');
+  await openBuilder(page);
+  await expect(page.getByLabel('Paper size')).toHaveValue('Letter');
+  await page.getByRole('button', { name: 'Reset defaults' }).click();
+  await expect(page.getByLabel('Paper size')).toHaveValue('A4');
+});
+
+test('direct download uses owner defaults and public links even after visitor changes', async ({
+  page,
+}) => {
+  await openBuilder(page);
+  await page.locator('[data-selection="section:projects"]').uncheck();
+  await page.keyboard.press('Escape');
+  const link = page.getByRole('link', { name: 'Download Resume', exact: true });
+  const downloadPromise = page.waitForEvent('download');
+  await link.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('Md_Omar_Faruq_Pipul_Resume.pdf');
+  const pdf = await parsePdf(await readFile(await download.path()));
+  expect(pdf.pages).toBe(2);
+  expect(pdf.text).toContain('MedBuddy');
+  expect(pdf.text).not.toMatch(/Customize|Download Resume|GPA|CGPA|Education Management System/);
+  expect(pdf.urls.filter((url) => url.includes('/documents/certificates/'))).toHaveLength(6);
+  const hrefs = await page
+    .locator('[data-resume-source] a')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+  for (const href of hrefs) {
+    expect(pdf.urls).toContain(new URL(href, deployment.origin).href);
+    if (href.startsWith('/')) expect((await page.request.get(href)).ok()).toBe(true);
+  }
+  expect(pdf.urls.join(' ')).not.toMatch(/localhost|127\.0\.0\.1/);
 });

@@ -1,79 +1,46 @@
 ---
-/** Accessible full résumé and source for the print preview.
- * data-choice keys connect visible content to selection checkboxes. Each direct
- * child of an entry is a printable block; pagination splits only between them.
+/** One semantic reading order for the website, custom print and downloadable PDF.
+ * Keep contacts in the document body so they can be selected and copied with the name.
  */
 import ResumeSection from './ResumeSection.astro';
-import { profile, url } from '../../lib/data';
-import { resumeConfig, type ResumeSection as ResumeSectionData } from '../../lib/resume';
+import { profile } from '../../lib/data';
+import {
+  resumeConfig,
+  resumeContacts,
+  type ResumeSection as ResumeSectionData,
+} from '../../lib/resume';
 interface Props {
   sections: ResumeSectionData[];
 }
 const { sections } = Astro.props;
-const contacts = profile.socials.filter((s) => s.url && s.showOnResume);
+// Keep professional URLs on a second line even when all contacts almost fit.
+const contactRows = [
+  resumeContacts.filter(({ href }) => !href.startsWith('http')),
+  resumeContacts.filter(({ href }) => href.startsWith('http')),
+];
 ---
 
-<!-- Compact whitespace also gives the no-JavaScript print fallback its one-page layout. -->
-<article class="resume-document density-compact" data-resume-source>
+<article class="resume-document" data-resume-source>
   <header class="cv-header">
-    <div class="cv-identity">
-      <div class="eyebrow">Curriculum vitae</div>
-      <h1 class="cv-name">{profile.name}</h1>
-      <p class="cv-headline">{resumeConfig.headline || profile.role}</p>
-      <div class="cv-contact">
-        {profile.email && (
-          <a data-choice="contact:email" href={`mailto:${profile.email}`}>
-            {profile.email}
-          </a>
-        )}
-        {profile.location && <span data-choice="contact:location">{profile.location}</span>}
-        {contacts.map((social) => (
-          <a
-            data-choice={`contact:${social.id}`}
-            href={social.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${social.label} (opens in a new tab)`}
-          >
-            {social.label}
-          </a>
-        ))}
-      </div>
-    </div>
-    {profile.portrait && (
-      <figure
-        class="cv-portrait"
-        data-choice="contact:portrait"
-        hidden={!resumeConfig.print.portrait}
-      >
-        <img
-          src={url(profile.portrait)}
-          alt={profile.portraitAlt}
-          width="80"
-          height="96"
-          style={`object-position:${profile.portraitPosition}`}
-        />
-        {profile.portraitDemo && <figcaption>Demo photo</figcaption>}
-      </figure>
-    )}
-  </header>
-  <!-- DOM reading order is full-width content, main column, then sidebar. -->
-  <div class="cv-full">
-    {sections
-      .filter((section) => section.placement === 'full')
-      .map((section) => (
-        <ResumeSection section={section} />
+    <h1 class="cv-name">{profile.name}</h1>
+    <p class="cv-headline">{resumeConfig.headline || profile.role}</p>
+    {contactRows
+      .filter((row) => row.length)
+      .map((row) => (
+        <div class="cv-contact">
+          {row.map(({ id, text, href, label }) =>
+            href ? (
+              <a data-choice={`contact:${id}`} href={href} aria-label={`${label} — ${text}`}>
+                {text}
+              </a>
+            ) : (
+              <span data-choice={`contact:${id}`}>{text}</span>
+            ),
+          )}
+        </div>
       ))}
-  </div>
-  <div class="cv-columns">
-    {(['main', 'sidebar'] as const).map((placement) => (
-      <div class={`cv-column cv-${placement}`} data-column={placement}>
-        {sections
-          .filter((section) => section.placement === placement)
-          .map((section) => (
-            <ResumeSection section={section} />
-          ))}
-      </div>
-    ))}
-  </div>
+  </header>
+  {sections.map((section) => (
+    <ResumeSection section={section} />
+  ))}
 </article>

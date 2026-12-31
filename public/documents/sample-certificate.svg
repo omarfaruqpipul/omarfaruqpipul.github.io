@@ -1,4 +1,4 @@
-<!-- Demo asset, not a credential. Replace its journey.yaml URL with your certificate or verification page. -->
+<!-- Demo asset, not a credential. Replace its journey.json URL with your certificate or verification page. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-labelledby="title desc">
   <title id="title">Demonstration certificate — not a real credential</title>
   <desc id="desc">A placeholder showing where a certificate would appear. No achievement or accreditation is claimed.</desc>

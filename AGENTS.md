@@ -110,7 +110,8 @@ For résumé work, follow [RESUME_AGENT.md](RESUME_AGENT.md). The résumé uses 
 
 - `enabled` controls availability and `selected` sets the initial print choice. `entryIds: []` includes all eligible entries. A populated list selects and orders exact IDs. Research includes publications. Use Languages as a template for a custom section.
 - Use `resume.summary`, `resume.highlights` and `resume.details` on source entries for shorter wording. Omit project details to use all technology tags. An empty headline or summary in resume.json falls back to the profile role or description. Leave the optional public phone blank unless approved.
-- The [PDF generator](scripts/generate-resume.mjs) uses Chromium to create a tagged A4 file from default selections after the Astro build. The development server renders the same download on demand. The optional uploaded `resumePdf` is a separate link.
+- The [PDF generator](scripts/generate-resume.mjs) uses Chromium to create a tagged A4 file from default selections in local and GitHub Pages builds. The development server renders the same download on demand. The optional uploaded `resumePdf` is a separate link.
+- Cloudflare Workers Builds sets `WORKERS_CI=1` and copies the verified snapshot without launching Chromium. After editing résumé content, default selections, print styles or public URLs, run `npm run resume:refresh` locally. Inspect and include both `prebuilt/resume.pdf` and `prebuilt/resume.json` with the changes. The checksum checks integrity only. Rebuild with `WORKERS_CI=1 npm run build` and run `npm run check:output` to test that path.
 - Preserve matching `data-choice` and `data-selection` keys. Customize & Print uses `portfolio-resume-selection-v1` and `portfolio-resume-paper`. Reset defaults restores the owner's choices and A4. Test actual A4 and US Letter output at 100% scale with browser headers and footers off. Verify the static print fallback with JavaScript disabled.
 
 ## Design and code changes
@@ -129,7 +130,7 @@ Use Node.js 24 from `.nvmrc` and npm with `package-lock.json`. On a fresh checko
 | Command                    | What it verifies                                                                                                                                   |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run check`            | Astro and TypeScript diagnostics. Also build to exercise runtime data validation.                                                                  |
-| `npm test`                 | Unit tests for dates, publication, URLs and constellation geometry.                                                                                |
+| `npm test`                 | Tests for dates, publication, URLs, constellation geometry and the Cloudflare PDF copy.                                                            |
 | `npm run test:content`     | Isolated builds for empty states, publishing, data changes, validation errors, feeds and metadata.                                                 |
 | `npm run check:deployment` | Local origin and base configuration. It does not contact GitHub.                                                                                   |
 | `npm run build`            | Generate the social card, static site and default résumé PDF.                                                                                      |
@@ -170,6 +171,8 @@ npm run check:output
 ```
 
 [GitHub Actions](.github/workflows/deploy-pages.yml) runs on pushes to `main` and manual dispatch. It installs dependencies and Chromium, checks deployment settings, runs Astro checks and unit tests, builds, verifies output, uploads `dist/` and deploys it to GitHub Pages. Browser and isolated content tests run separately. A local build does not publish anything.
+
+[Cloudflare Workers](wrangler.jsonc) serves `dist/` as static assets. The build command is `npm run build` and the deployment command is `npx wrangler deploy`. The Cloudflare build needs no Playwright browser installation.
 
 ## Example requests for future sessions
 

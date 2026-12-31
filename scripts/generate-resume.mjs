@@ -2,12 +2,61 @@
  * dist under the production origin so PDF links work outside the portfolio
  * without starting a server, calling the live site or reading user preferences.
  */
-import { writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import deployment from '../site.config.mjs';
 
 const root = resolve('dist');
 const base = (process.env.PORTFOLIO_TEST_BASE || deployment.base).replace(/\/$/, '') + '/';
+const prebuilt = resolve('prebuilt');
+const filenamePattern = /^[\p{L}\p{N}_]+_Resume\.pdf$/u;
+const checksum = (pdf) => createHash('sha256').update(pdf).digest('hex');
+
+// Keep the snapshot outside public/ so it can never overwrite a fresh build.
+// Only an explicit local refresh updates these two repository files.
+async function savePrebuilt({ filename, pdf }) {
+  const manifest = { filename, sha256: checksum(pdf) };
+  await mkdir(prebuilt, { recursive: true });
+  await writeFile(resolve(prebuilt, 'resume.pdf'), pdf);
+  await writeFile(resolve(prebuilt, 'resume.json'), JSON.stringify(manifest, null, 2) + '\n');
+  console.log(
+    'Refreshed prebuilt/resume.pdf and prebuilt/resume.json. Include both in your commit.',
+  );
+}
+
+// Workers Builds lacks Chromium's Linux libraries. Verify the local copy using
+// only Node built-ins, before importing Playwright or writing a public file.
+async function loadPrebuilt() {
+  try {
+    const { filename, sha256 } = JSON.parse(
+      await readFile(resolve(prebuilt, 'resume.json'), 'utf8'),
+    );
+    const html = await readFile(resolve(root, 'resume/index.html'), 'utf8');
+    if (
+      typeof filename !== 'string' ||
+      !filenamePattern.test(filename) ||
+      !html.includes(`download="${filename}"`)
+    ) {
+      throw new Error('The saved filename does not match the résumé download.');
+    }
+    const pdf = await readFile(resolve(prebuilt, 'resume.pdf'));
+    if (
+      pdf.toString('ascii', 0, 5) !== '%PDF-' ||
+      !pdf.subarray(-32).toString('ascii').trimEnd().endsWith('%%EOF') ||
+      checksum(pdf) !== sha256
+    ) {
+      throw new Error('The saved PDF is incomplete or its checksum is incorrect.');
+    }
+    return { filename, pdf };
+  } catch (error) {
+    throw new Error(
+      'Cloudflare could not verify the résumé. Run npm run resume:refresh locally and commit both files in prebuilt/.',
+      { cause: error },
+    );
+  }
+}
+
 async function renderResume(site, fromBuild) {
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROME });
@@ -30,7 +79,7 @@ async function renderResume(site, fromBuild) {
     }
     // The download attribute is the single source of truth for the filename.
     const filename = await page.locator('[data-resume-download]').getAttribute('download');
-    if (!filename || !/^[\p{L}\p{N}_]+_Resume\.pdf$/u.test(filename)) {
+    if (!filename || !filenamePattern.test(filename)) {
       throw new Error('Missing or invalid résumé download filename.');
     }
     const pdf = await page.pdf({
@@ -47,10 +96,17 @@ async function renderResume(site, fromBuild) {
 
 // The npm build runs this script after Astro has finished writing every asset.
 if (import.meta.main) {
-  const site = new URL(base, deployment.origin || 'http://localhost');
-  const { filename, pdf } = await renderResume(site, true);
+  const cloudflare = process.env.WORKERS_CI === '1';
+  const refresh = process.argv.includes('--refresh');
+  if (refresh && (cloudflare || process.env.PORTFOLIO_TEST_BASE)) {
+    throw new Error('Run npm run resume:refresh locally with the production base path.');
+  }
+  const { filename, pdf } = cloudflare
+    ? await loadPrebuilt()
+    : await renderResume(new URL(base, deployment.origin || 'http://localhost'), true);
   await writeFile(resolve(root, 'resume', filename), pdf);
-  console.log(`Generated ${base}resume/${filename}`);
+  if (refresh) await savePrebuilt({ filename, pdf });
+  console.log(`${cloudflare ? 'Copied verified prebuilt' : 'Generated'} ${base}resume/${filename}`);
 }
 
 // During local editing there is no dist artifact yet. Generate on demand
